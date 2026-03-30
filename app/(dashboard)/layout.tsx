@@ -20,7 +20,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     <div className="flex h-screen overflow-hidden bg-(--color-beige-bg)">
       <aside
         className={cn(
-          "hidden flex-col rounded-br-2xl bg-[var(--color-primary-dark)] text-gray-300 transition-all duration-300 md:flex",
+          "hidden flex-col bg-(--color-primary-dark) text-gray-300 transition-all duration-300 md:flex",
           isMinimized ? "w-20" : "w-64",
         )}
       >
@@ -98,7 +98,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 className={cn(
                   "relative flex min-w-0 flex-1 flex-col items-center rounded-t-lg px-1 pb-3 pt-2 transition-all",
                   isActive
-                    ? "border-b-4 border-[var(--color-accent-green)] bg-[var(--color-beige-bg)] text-(--color-primary-dark)"
+                    ? "border-b-4 border-(--color-accent-green) bg-(--color-beige-bg) text-(--color-primary-dark)"
                     : "text-[#b3b3b3] hover:text-white",
                 )}
                 aria-current={isActive ? "page" : undefined}
@@ -106,9 +106,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <item.Icon
                   className={cn(
                     "h-5 w-5 transition-colors",
-                    isActive
-                      ? "text-[var(--color-accent-green)]"
-                      : "text-[#b3b3b3]",
+                    isActive ? "text-(--color-accent-green)" : "text-[#b3b3b3]",
                   )}
                 />
               </Link>

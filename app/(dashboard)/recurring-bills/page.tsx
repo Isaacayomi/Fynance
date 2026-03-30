@@ -164,7 +164,7 @@ export default function RecurringBillsPage() {
                     <td className="py-4">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`text-sm ${bill.status === "paid" ? "text-(--color-accent-green)" : bill.status === "due-soon" ? "text-[var(--color-accent-red)]" : "text-gray-900"}`}
+                          className={`text-sm ${bill.status === "paid" ? "text-(--color-accent-green)" : bill.status === "due-soon" ? "text-(--color-accent-red)" : "text-gray-900"}`}
                         >
                           {bill.status === "paid" ? (
                             <Check size={16} className="mr-1 inline" />
@@ -175,7 +175,7 @@ export default function RecurringBillsPage() {
                     </td>
                     <td className="py-4 text-right">
                       <span
-                        className={`text-sm font-bold ${bill.status === "due-soon" ? "text-[var(--color-accent-red)]" : "text-gray-900"}`}
+                        className={`text-sm font-bold ${bill.status === "due-soon" ? "text-(--color-accent-red)" : "text-gray-900"}`}
                       >
                         ${bill.amount.toFixed(2)}
                       </span>
