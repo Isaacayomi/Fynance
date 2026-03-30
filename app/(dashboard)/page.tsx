@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Cell, Pie, PieChart } from "recharts";
+import { Cell, Pie, PieChart, Sector, Tooltip } from "recharts";
 
 import { ChevronRight } from "@/components/icons";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -11,6 +11,43 @@ type ChartDatum = {
   value: number;
   color: string;
 };
+
+type PieTooltipProps = {
+  active?: boolean;
+  payload?: Array<{
+    payload: ChartDatum;
+    value: number;
+  }>;
+};
+
+type ActiveShapeProps = {
+  cx?: number;
+  cy?: number;
+  innerRadius?: number;
+  outerRadius?: number;
+  startAngle?: number;
+  endAngle?: number;
+  fill?: string;
+};
+
+function PieTooltip({ active, payload }: PieTooltipProps) {
+  const item = payload?.[0]?.payload;
+
+  if (!active || !item) {
+    return null;
+  }
+
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg">
+      <p className="text-xs font-medium text-gray-500">{item.name}</p>
+      <p className="text-sm font-bold text-gray-900">${item.value}</p>
+    </div>
+  );
+}
+
+function renderActiveShape(props: ActiveShapeProps) {
+  return <Sector {...props} stroke="none" />;
+}
 
 type Transaction = {
   name: string;
@@ -195,8 +232,9 @@ export default function OverviewPage() {
             </div>
 
             <div className="flex items-center gap-6">
-              <div className="relative h-64 w-1/2">
-                <PieChart width={320} height={256}>
+              <div className="relative flex h-64 w-1/2 items-center justify-center">
+                <PieChart width={256} height={256}>
+                  <Tooltip content={<PieTooltip />} cursor={false} />
                   <Pie
                     data={chartData}
                     innerRadius={80}
@@ -204,6 +242,7 @@ export default function OverviewPage() {
                     paddingAngle={0}
                     dataKey="value"
                     stroke="transparent"
+                    activeShape={renderActiveShape}
                   >
                     {chartData.map((entry) => (
                       <Cell key={entry.name} fill={entry.color} />
@@ -211,7 +250,7 @@ export default function OverviewPage() {
                   </Pie>
                 </PieChart>
 
-                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center">
                   <p className="text-3xl font-bold text-gray-900">$338</p>
                   <p className="text-xs text-gray-500">of $975 limit</p>
                 </div>

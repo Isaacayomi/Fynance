@@ -1,6 +1,6 @@
 "use client";
 
-import { Cell, Pie, PieChart } from "recharts";
+import { Cell, Pie, PieChart, Sector, Tooltip } from "recharts";
 
 import { MoreHorizontal } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,20 @@ export default function BudgetsPage() {
   const totalSpent = budgets.reduce((acc, curr) => acc + curr.value, 0);
   const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
 
+  type ActiveShapeProps = {
+    cx?: number;
+    cy?: number;
+    innerRadius?: number;
+    outerRadius?: number;
+    startAngle?: number;
+    endAngle?: number;
+    fill?: string;
+  };
+
+  const renderActiveShape = (props: ActiveShapeProps) => (
+    <Sector {...props} stroke="none" />
+  );
+
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
@@ -45,8 +59,34 @@ export default function BudgetsPage() {
 
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="w-full rounded-[20px] bg-white p-6 shadow-sm lg:sticky lg:top-6 lg:w-[40%] lg:self-start">
-          <div className="relative mb-6 h-64">
-            <PieChart width={320} height={256}>
+          <div className="relative mb-6 flex h-64 items-center justify-center">
+            <PieChart width={256} height={256}>
+              <Tooltip
+                content={({ active, payload }) => {
+                  const item = payload?.[0]?.payload as
+                    | {
+                        name?: string;
+                        value?: number;
+                      }
+                    | undefined;
+
+                  if (!active || !item) {
+                    return null;
+                  }
+
+                  return (
+                    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg">
+                      <p className="text-xs font-medium text-gray-500">
+                        {item.name}
+                      </p>
+                      <p className="text-sm font-bold text-gray-900">
+                        ${item.value}
+                      </p>
+                    </div>
+                  );
+                }}
+                cursor={false}
+              />
               <Pie
                 data={budgets}
                 innerRadius={80}
@@ -54,13 +94,14 @@ export default function BudgetsPage() {
                 paddingAngle={0}
                 dataKey="value"
                 stroke="transparent"
+                activeShape={renderActiveShape}
               >
                 {budgets.map((entry, index) => (
                   <Cell key={index} fill={entry.color} />
                 ))}
               </Pie>
             </PieChart>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center">
               <p className="text-3xl font-bold text-gray-900">${totalSpent}</p>
               <p className="mt-1 text-sm text-gray-500">
                 of ${totalLimit} limit
