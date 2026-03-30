@@ -1,10 +1,17 @@
-import { configureStore } from '@reduxjs/toolkit';
-import authReducer from './features/auth/authSlice';
+import { configureStore } from "@reduxjs/toolkit";
+
+import authReducer from "./features/auth/authSlice";
+import budgetsReducer from "./features/budgets/budgetsSlice";
+import potsReducer from "./features/pots/potsSlice";
+import uiReducer from "./features/ui/uiSlice";
 
 export const makeStore = () => {
   return configureStore({
     reducer: {
       auth: authReducer,
+      budgets: budgetsReducer,
+      pots: potsReducer,
+      ui: uiReducer,
     },
   });
 };
