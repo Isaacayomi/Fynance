@@ -16,10 +16,7 @@ export default function LoginPage() {
     <div className="w-full max-w-md rounded-xl border border-gray-100 bg-white p-8 shadow-sm">
       <h2 className="mb-8 text-3xl font-bold text-gray-900">Login</h2>
 
-      <form
-        className="space-y-4"
-        onSubmit={(event) => event.preventDefault()}
-      >
+      <form className="space-y-4" onSubmit={(event) => event.preventDefault()}>
         <div className="space-y-2">
           <label className="text-xs font-bold text-gray-500">Email</label>
           <Input
@@ -50,13 +47,15 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <Button className="!mt-8 w-full" type="submit">
+        <Button className="mt-8! w-full" type="submit">
           Login
         </Button>
       </form>
 
       <div className="mt-6 text-center">
-        <span className="text-sm text-gray-500">Need to create an account? </span>
+        <span className="text-sm text-gray-500">
+          Need to create an account?{" "}
+        </span>
         <Link
           href="/signup"
           className="border-b border-gray-900 pb-0.5 text-sm font-bold text-gray-900 transition-opacity hover:opacity-80"

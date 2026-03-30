@@ -1,22 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
 import { X } from "@/components/icons";
 import { cn } from "@/lib/utils";
-
-type ModalProps = {
-  open: boolean;
-  title: string;
-  description?: string;
-  onOpenChange: (open: boolean) => void;
-  children: ReactNode;
-  footer?: ReactNode;
-  className?: string;
-  panelClassName?: string;
-};
+import { ModalProps } from "@/types";
 
 export function Modal({
   open,
@@ -58,10 +47,10 @@ export function Modal({
 
   return createPortal(
     <div
-        className={cn(
-          "fixed inset-0 z-50 flex items-center justify-center bg-[color:rgba(0,0,0,0.5)] px-4 py-6",
-          className,
-        )}
+      className={cn(
+        "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.5)] px-4 py-6",
+        className,
+      )}
       onMouseDown={() => onOpenChange(false)}
     >
       <div
@@ -70,7 +59,7 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         className={cn(
-          "relative w-full max-w-[560px] overflow-hidden rounded-[24px] bg-white shadow-[0_24px_80px_rgba(0,0,0,0.22)]",
+          "relative w-full max-w-140 overflow-hidden rounded-3xl bg-white shadow-[0_24px_80px_rgba(0,0,0,0.22)]",
           panelClassName,
         )}
         onMouseDown={(event) => event.stopPropagation()}
@@ -79,14 +68,14 @@ export function Modal({
           <div className="space-y-1">
             <h2
               id={titleId}
-              className="text-[24px] font-bold leading-none tracking-[-0.04em] text-[var(--color-primary-dark)]"
+              className="text-[24px] font-bold leading-none tracking-[-0.04em] text-(--color-primary-dark)"
             >
               {title}
             </h2>
             {description ? (
               <p
                 id={descriptionId}
-                className="max-w-[32rem] text-sm leading-6 text-[#696868]"
+                className="max-w-lg text-sm leading-6 text-[#696868]"
               >
                 {description}
               </p>
@@ -95,7 +84,7 @@ export function Modal({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#6b6b6b] transition-colors hover:bg-[var(--color-beige-bg)] hover:text-[var(--color-primary-dark)]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#6b6b6b] transition-colors hover:bg-(--color-beige-bg) hover:text-(--color-primary-dark)"
             aria-label="Close dialog"
           >
             <X className="h-5 w-5" />

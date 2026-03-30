@@ -1,86 +1,11 @@
+import { defaultPotForm, initialPots } from "@/lib/constant";
+import { Pot, PotsState } from "@/types";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
-export type Pot = {
-  title: string;
-  saved: number;
-  target: number;
-  color: string;
-};
-
-export type PotModalState =
-  | { type: "create" }
-  | { type: "edit"; index: number }
-  | { type: "add"; index: number }
-  | { type: "withdraw"; index: number }
-  | { type: "menu"; index: number }
-  | { type: "delete"; index: number }
-  | null;
-
-export type PotForm = {
-  title: string;
-  target: string;
-  color: string;
-};
-
-export const potColorOptions = [
-  { name: "Green", value: "var(--color-accent-green)" },
-  { name: "Cyan", value: "var(--color-accent-cyan)" },
-  { name: "Yellow", value: "var(--color-accent-yellow)" },
-  { name: "Navy", value: "var(--color-accent-navy)" },
-  { name: "Purple", value: "var(--color-accent-purple)" },
-  { name: "Red", value: "var(--color-accent-red)" },
-] as const;
-
-const initialPots: Pot[] = [
-  {
-    title: "Savings",
-    saved: 159,
-    target: 2000,
-    color: "var(--color-accent-green)",
-  },
-  {
-    title: "Concert Ticket",
-    saved: 110,
-    target: 150,
-    color: "var(--color-accent-navy)",
-  },
-  {
-    title: "Gift",
-    saved: 40,
-    target: 60,
-    color: "var(--color-accent-cyan)",
-  },
-  {
-    title: "New Laptop",
-    saved: 10,
-    target: 1000,
-    color: "var(--color-accent-yellow)",
-  },
-  {
-    title: "Holiday",
-    saved: 531,
-    target: 1440,
-    color: "var(--color-accent-purple)",
-  },
-];
-
-const defaultForm: PotForm = {
-  title: "",
-  target: "",
-  color: "var(--color-accent-green)",
-};
-
-type PotsState = {
-  items: Pot[];
-  modal: PotModalState;
-  form: PotForm;
-  amount: string;
-};
 
 const initialState: PotsState = {
   items: initialPots,
   modal: null,
-  form: defaultForm,
+  form: defaultPotForm,
   amount: "",
 };
 
@@ -89,7 +14,7 @@ export const potsSlice = createSlice({
   initialState,
   reducers: {
     openCreateModal(state) {
-      state.form = defaultForm;
+      state.form = defaultPotForm;
       state.modal = { type: "create" };
       state.amount = "";
     },
@@ -120,7 +45,7 @@ export const potsSlice = createSlice({
     },
     closeModal(state) {
       state.modal = null;
-      state.form = defaultForm;
+      state.form = defaultPotForm;
       state.amount = "";
     },
     setPotTitle(state, action: PayloadAction<string>) {
@@ -161,7 +86,7 @@ export const potsSlice = createSlice({
       }
 
       state.modal = null;
-      state.form = defaultForm;
+      state.form = defaultPotForm;
       state.amount = "";
     },
     submitMoney(state) {
@@ -191,7 +116,7 @@ export const potsSlice = createSlice({
           : Math.max(pot.saved - parsedAmount, 0);
 
       state.modal = null;
-      state.form = defaultForm;
+      state.form = defaultPotForm;
       state.amount = "";
     },
     openDeleteModal(state) {
@@ -207,7 +132,7 @@ export const potsSlice = createSlice({
       const deleteIndex = state.modal.index;
       state.items = state.items.filter((_, index) => index !== deleteIndex);
       state.modal = null;
-      state.form = defaultForm;
+      state.form = defaultPotForm;
       state.amount = "";
     },
     resetPotsState() {
@@ -238,6 +163,6 @@ export const {
   submitPot: submitPotItem,
 } = potsSlice.actions;
 
-export { defaultForm as defaultPotForm, initialPots };
+export { defaultPotForm, initialPots };
 
 export default potsSlice.reducer;

@@ -10,7 +10,6 @@ import { PersonAvatar } from "@/components/ui/person-avatar";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import {
-  budgetColorOptions,
   closeBudgetsModal,
   deleteBudgetItem,
   openCreateBudgetModal,
@@ -21,6 +20,8 @@ import {
   setBudgetName,
   submitBudgetItem,
 } from "@/lib/store/features/budgets/budgetsSlice";
+import { ActiveShapeProps } from "@/types";
+import { budgetColorOptions } from "@/lib/constant";
 
 export default function BudgetsPage() {
   const dispatch = useAppDispatch();
@@ -30,16 +31,6 @@ export default function BudgetsPage() {
 
   const totalSpent = budgets.reduce((acc, curr) => acc + curr.value, 0);
   const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
-
-  type ActiveShapeProps = {
-    cx?: number;
-    cy?: number;
-    innerRadius?: number;
-    outerRadius?: number;
-    startAngle?: number;
-    endAngle?: number;
-    fill?: string;
-  };
 
   const renderActiveShape = (props: ActiveShapeProps) => (
     <Sector {...props} stroke="none" />
@@ -101,7 +92,7 @@ export default function BudgetsPage() {
                 ))}
               </Pie>
             </PieChart>
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center flex-col gap-0.5">
               <p className="text-3xl font-bold text-gray-900">${totalSpent}</p>
               <p className="mt-1 text-sm text-gray-500">
                 of ${totalLimit} limit
@@ -175,7 +166,7 @@ export default function BudgetsPage() {
                 <p className="mb-1 text-sm font-medium text-gray-500">
                   Maximum of ${budget.maximum}
                 </p>
-                <div className="mb-4 flex h-8 w-full items-center overflow-hidden rounded-[14px] bg-[var(--color-beige-bg)] p-1">
+                <div className="mb-4 flex h-8 w-full items-center overflow-hidden rounded-[14px] border-(--color-beige-bg) p-1">
                   <div
                     className="h-full rounded-[10px] transition-all duration-500 ease-in-out"
                     style={{
@@ -197,7 +188,7 @@ export default function BudgetsPage() {
                       ${budget.value}
                     </p>
                   </div>
-                  <div className="border-l-4 border-[var(--color-beige-bg)] pl-3">
+                  <div className="border-l-4 border-(--color-beige-bg) pl-3">
                     <p className="mb-1 text-xs font-medium text-gray-500">
                       Remaining
                     </p>
@@ -207,7 +198,7 @@ export default function BudgetsPage() {
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-[16px] bg-[var(--color-beige-bg)] p-4">
+                <div className="mt-6 rounded-2xl border-(--color-beige-bg) p-4">
                   <div className="mb-4 flex items-center justify-between">
                     <h3 className="text-sm font-bold text-gray-900">
                       Latest Spending
@@ -273,7 +264,7 @@ export default function BudgetsPage() {
               </Button>
               <Button
                 onClick={() => dispatch(deleteBudgetItem())}
-                className="bg-[var(--color-accent-red)] hover:bg-[#ad3d2f]"
+                className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
               >
                 Delete Budget
               </Button>
@@ -284,7 +275,7 @@ export default function BudgetsPage() {
                 type="button"
                 onClick={() => dispatch(openDeleteBudgetModal())}
                 className={cn(
-                  "text-left text-sm font-semibold text-[var(--color-accent-red)] transition-colors hover:text-[#ad3d2f]",
+                  "text-left text-sm font-semibold text-(--color-accent-red) transition-colors hover:text-[#ad3d2f]",
                   modal?.type === "edit" ? "block" : "hidden",
                 )}
               >
@@ -344,7 +335,7 @@ export default function BudgetsPage() {
                     className={cn(
                       "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
                       isActive
-                        ? "border-[var(--color-accent-green)] bg-[rgba(39,124,120,0.08)]"
+                        ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
                         : "border-gray-200 hover:border-gray-300",
                     )}
                   >
