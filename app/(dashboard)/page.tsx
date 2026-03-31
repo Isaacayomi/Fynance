@@ -1,33 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { Cell, Pie, PieChart, Sector, Tooltip } from "recharts";
+import { Pie, PieChart, Tooltip } from "recharts";
 
 import { ChevronRight } from "@/components/icons";
+import { PieShape } from "@/components/charts/pie-shape";
+import { PieTooltip } from "@/components/charts/pie-tooltip";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { ActiveShapeProps, PieTooltipProps } from "@/types";
 import { chartData, transactions } from "@/lib/constant";
 
-function PieTooltip({ active, payload }: PieTooltipProps) {
-  const item = payload?.[0]?.payload;
-
-  if (!active || !item) {
-    return null;
-  }
-
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg">
-      <p className="text-xs font-medium text-gray-500">{item.name}</p>
-      <p className="text-sm font-bold text-gray-900">${item.value}</p>
-    </div>
-  );
-}
-
-function renderActiveShape(props: ActiveShapeProps) {
-  return <Sector {...props} stroke="none" />;
-}
-
 export default function OverviewPage() {
+  const pieData = chartData.map((entry) => ({
+    ...entry,
+    fill: entry.color,
+  }));
+
   return (
     <div className="space-y-6">
       <h1 className="mb-8 text-3xl font-bold text-gray-900">Overview</h1>
@@ -161,17 +148,14 @@ export default function OverviewPage() {
                 <PieChart width={256} height={256}>
                   <Tooltip content={<PieTooltip />} cursor={false} />
                   <Pie
-                    data={chartData}
+                    data={pieData}
+                    nameKey="name"
                     innerRadius={80}
                     outerRadius={110}
                     paddingAngle={0}
                     dataKey="value"
-                    stroke="transparent"
-                    activeShape={renderActiveShape}
+                    shape={PieShape}
                   >
-                    {chartData.map((entry) => (
-                      <Cell key={entry.name} fill={entry.color} />
-                    ))}
                   </Pie>
                 </PieChart>
 
