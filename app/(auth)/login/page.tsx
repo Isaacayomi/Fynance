@@ -24,11 +24,13 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (isAuthenticated) {
+      // Already signed in, so send the user straight to the dashboard.
       router.replace("/");
     }
   }, [isAuthenticated, router]);
 
   const handleDemoFill = () => {
+    // Preload the sample account to make testing the login flow faster.
     setEmail(demoCredentials.email);
     setPassword(demoCredentials.password);
     setError("");
@@ -39,6 +41,7 @@ export default function LoginPage() {
     event.preventDefault();
     setError("");
 
+    // Authenticate against local storage and the bundled demo account.
     const user = authenticateUser(email, password);
 
     if (!user) {

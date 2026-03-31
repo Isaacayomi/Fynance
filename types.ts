@@ -66,7 +66,6 @@ export type PersonAvatarProps = {
   className?: string;
   priority?: boolean;
 };
-
 export type AuthUser = {
   name: string;
   email: string;
@@ -77,6 +76,24 @@ export type Budget = {
   value: number;
   maximum: number;
   color: string;
+};
+
+export type BudgetModalState =
+  | { type: "create" }
+  | { type: "edit"; index: number }
+  | { type: "delete"; index: number }
+  | null;
+
+export type BudgetForm = {
+  name: string;
+  maximum: string;
+  color: string;
+};
+
+export type BudgetsState = {
+  items: Budget[];
+  modal: BudgetModalState;
+  form: BudgetForm;
 };
 
 export type Pot = {
@@ -114,22 +131,4 @@ export type UiState = {
   signupShowPassword: boolean;
   transactionsSearchTerm: string;
   recurringBillsSearchTerm: string;
-};
-
-export type BudgetModalState =
-  | { type: "create" }
-  | { type: "edit"; index: number }
-  | { type: "delete"; index: number }
-  | null;
-
-export type BudgetForm = {
-  name: string;
-  maximum: string;
-  color: string;
-};
-
-export type BudgetsState = {
-  items: Budget[];
-  modal: BudgetModalState;
-  form: BudgetForm;
 };

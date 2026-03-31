@@ -3,7 +3,7 @@ import type { AuthUser } from "@/types";
 const AUTH_SESSION_KEY = "finance-app-auth-session";
 const AUTH_ACCOUNTS_KEY = "finance-app-auth-accounts";
 
-// Demo Password
+// Demo account used for quick manual testing and onboarding.
 export const demoCredentials = {
   name: "Demo User",
   email: "demo@finance.app",
@@ -18,6 +18,7 @@ function canUseStorage() {
   return typeof window !== "undefined";
 }
 
+// Wrap localStorage access so the helpers stay safe during SSR.
 function readJSON<T>(key: string, fallback: T): T {
   if (!canUseStorage()) {
     return fallback;
@@ -35,6 +36,7 @@ function readJSON<T>(key: string, fallback: T): T {
   }
 }
 
+// Persist values only in the browser session.
 function writeJSON<T>(key: string, value: T) {
   if (!canUseStorage()) {
     return;
@@ -59,6 +61,7 @@ export function clearAuthSession() {
   window.localStorage.removeItem(AUTH_SESSION_KEY);
 }
 
+// Stored accounts keep the password locally for this demo app only.
 function loadAuthAccounts(): StoredAuthAccount[] {
   return readJSON<StoredAuthAccount[]>(AUTH_ACCOUNTS_KEY, []);
 }
@@ -74,6 +77,7 @@ export function authenticateUser(
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedPassword = password.trim();
 
+  // Allow the built-in demo account without needing a stored registration.
   if (
     normalizedEmail === demoCredentials.email &&
     normalizedPassword === demoCredentials.password
@@ -105,6 +109,7 @@ export function registerUser(name: string, email: string, password: string) {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedPassword = password.trim();
 
+  // Overwrite any prior account with the same email to keep the demo simple.
   const nextAccount: StoredAuthAccount = {
     name: normalizedName,
     email: normalizedEmail,

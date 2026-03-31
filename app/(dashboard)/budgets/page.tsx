@@ -40,6 +40,7 @@ export default function BudgetsPage() {
   const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
 
   const handleSubmitBudget = () => {
+    // Validate on the client before dispatching the reducer mutation.
     const maximum = Number(form.maximum);
 
     if (!form.name.trim()) {
@@ -57,6 +58,7 @@ export default function BudgetsPage() {
   };
 
   const handleDeleteBudget = () => {
+    // Deletions are immediate, so show confirmation right after dispatch.
     dispatch(deleteBudgetItem());
     toast.success("Budget deleted.");
   };
