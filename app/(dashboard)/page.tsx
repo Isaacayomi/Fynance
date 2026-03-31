@@ -1,19 +1,109 @@
 "use client";
 
-import Link from "next/link";
 import { Pie, PieChart, Tooltip } from "recharts";
 
 import { ChevronRight } from "@/components/icons";
 import { PieShape } from "@/components/charts/pie-shape";
 import { PieTooltip } from "@/components/charts/pie-tooltip";
 import { PersonAvatar } from "@/components/ui/person-avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { chartData, transactions } from "@/lib/constant";
+import { useLoading } from "@/lib/hooks/use-loading";
+import Link from "next/link";
 
 export default function OverviewPage() {
+  const isLoading = useLoading();
+
   const pieData = chartData.map((entry) => ({
     ...entry,
     fill: entry.color,
   }));
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <h1 className="mb-8 text-3xl font-bold text-gray-900">Overview</h1>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className="h-[120px] rounded-xl" />
+          ))}
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="space-y-6">
+            <section className="rounded-xl bg-white p-6 shadow-sm">
+              <div className="mb-6 flex items-center justify-between">
+                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Skeleton className="h-[88px]" />
+                <div className="grid grid-cols-2 gap-4">
+                  {[...Array(4)].map((_, i) => (
+                    <Skeleton key={i} className="h-10" />
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-xl bg-white p-6 shadow-sm">
+              <div className="mb-6 flex items-center justify-between">
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="h-4 w-16" />
+              </div>
+              <div className="space-y-4">
+                {[...Array(5)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center justify-between py-2"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="h-8 w-8 rounded-full" />
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <div className="flex flex-col items-end gap-2">
+                      <Skeleton className="h-4 w-16" />
+                      <Skeleton className="h-3 w-12" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <div className="space-y-6">
+            <section className="rounded-xl bg-white p-6 shadow-sm">
+              <div className="mb-6 flex items-center justify-between">
+                <Skeleton className="h-6 w-24" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <div className="flex items-center gap-6">
+                <Skeleton className="h-64 w-64 rounded-full" />
+                <div className="flex flex-col gap-4">
+                  {[...Array(4)].map((_, i) => (
+                    <Skeleton key={i} className="h-10 w-24" />
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-xl bg-white p-6 shadow-sm">
+              <div className="mb-6 flex items-center justify-between">
+                <Skeleton className="h-6 w-36" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+              <div className="space-y-4">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-[56px] rounded-lg" />
+                ))}
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -155,8 +245,7 @@ export default function OverviewPage() {
                     paddingAngle={0}
                     dataKey="value"
                     shape={PieShape}
-                  >
-                  </Pie>
+                  ></Pie>
                 </PieChart>
 
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center flex-col gap-0.5">

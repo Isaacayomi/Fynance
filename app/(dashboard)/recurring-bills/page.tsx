@@ -4,11 +4,14 @@ import { useMemo } from "react";
 
 import { Check, ChevronDown, Search } from "@/components/icons";
 import { PersonAvatar } from "@/components/ui/person-avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { useLoading } from "@/lib/hooks/use-loading";
 import { setRecurringBillsSearchTerm } from "@/lib/store/features/ui/uiSlice";
 import { bills } from "@/lib/constant";
 
 export default function RecurringBillsPage() {
+  const isLoading = useLoading();
   const dispatch = useAppDispatch();
   const searchTerm = useAppSelector(
     (state) => state.ui.recurringBillsSearchTerm,
@@ -34,6 +37,51 @@ export default function RecurringBillsPage() {
   const totalDueSoon = filteredBills
     .filter((bill) => bill.status === "due-soon")
     .reduce((acc, bill) => acc + bill.amount, 0);
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto w-full max-w-5xl space-y-6 pb-20 md:pb-6">
+        <Skeleton className="mb-8 h-10 w-64" />
+
+        <div className="flex flex-col gap-6 lg:flex-row">
+          <div className="w-full space-y-6 lg:w-1/3">
+            <Skeleton className="h-[116px] rounded-xl" />
+            <div className="rounded-xl bg-white p-6 shadow-sm">
+              <Skeleton className="mb-4 h-7 w-24" />
+              <div className="space-y-4">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="flex justify-between py-1">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="w-full rounded-xl bg-white p-6 shadow-sm lg:w-2/3">
+            <div className="mb-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
+              <Skeleton className="h-10 w-full sm:max-w-xs" />
+              <Skeleton className="h-10 w-32" />
+            </div>
+
+            <div className="space-y-4">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="flex items-center justify-between py-4 border-b border-gray-100 last:border-0">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                    <Skeleton className="h-4 w-32" />
+                  </div>
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-4 w-16" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-20 md:pb-6">
