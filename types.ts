@@ -67,6 +67,11 @@ export type PersonAvatarProps = {
   priority?: boolean;
 };
 
+export type AuthUser = {
+  name: string;
+  email: string;
+};
+
 export type Budget = {
   name: string;
   value: number;
