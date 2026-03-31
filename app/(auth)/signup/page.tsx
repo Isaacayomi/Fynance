@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import toast from "react-hot-toast";
 
 import { Eye, EyeOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -33,32 +34,49 @@ export default function SignUpPage() {
     event.preventDefault();
     setError("");
 
+    if (name.trim().length < 2) {
+      setError("Please enter your full name.");
+      toast.error("Please enter your full name.");
+      return;
+    }
+
+    if (!email.trim()) {
+      setError("Please enter an email address.");
+      toast.error("Please enter an email address.");
+      return;
+    }
+
     if (password.length < 8) {
       setError("Password must be at least 8 characters.");
+      toast.error("Password must be at least 8 characters.");
       return;
     }
 
     const user = registerUser(name, email, password);
     saveAuthSession(user);
     dispatch(login(user));
+    toast.success("Account created successfully.");
     router.replace("/");
   };
 
   return (
     <div className="space-y-8">
-      <h2 className="text-[32px] font-bold text-(--color-primary-dark)">
-        Sign Up
-      </h2>
+      <div className="space-y-3">
+        <h2 className="text-[32px] font-bold text-(--color-primary-dark)">
+          Sign Up
+        </h2>
+        <p className="text-sm leading-6 text-[#696868]">
+          Create your account to start using the app.
+        </p>
+      </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-500">
-            Name
-          </label>
+          <label className="text-xs font-bold text-gray-500">Name</label>
           <Input
             type="text"
             placeholder="e.g. John Doe"
-            className="h-12"
+            className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
@@ -66,13 +84,11 @@ export default function SignUpPage() {
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-500">
-            Email
-          </label>
+          <label className="text-xs font-bold text-gray-500">Email</label>
           <Input
             type="email"
             placeholder="e.g. johndoe@gmail.com"
-            className="h-12"
+            className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
@@ -87,7 +103,7 @@ export default function SignUpPage() {
             <Input
               type={showPassword ? "text" : "password"}
               placeholder="At least 8 characters"
-              className="h-12 pr-11"
+              className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8] pr-11"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               required
@@ -106,13 +122,13 @@ export default function SignUpPage() {
           </p>
         </div>
 
-        {error && (
+        {error ? (
           <p className="text-xs text-(--color-accent-red)" role="alert">
             {error}
           </p>
-        )}
+        ) : null}
 
-        <Button className="w-full" type="submit">
+        <Button className="h-12 w-full rounded-[20px]" type="submit">
           Create Account
         </Button>
       </form>

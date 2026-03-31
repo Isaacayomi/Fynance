@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { ReactNode } from "react";
+import toast from "react-hot-toast";
 
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const handleLogout = () => {
     clearAuthSession();
     dispatch(logout());
+    toast.success("Signed out.");
     router.replace("/login");
   };
 

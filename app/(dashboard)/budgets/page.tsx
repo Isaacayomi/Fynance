@@ -1,6 +1,7 @@
 "use client";
 
 import { Pie, PieChart, Tooltip } from "recharts";
+import toast from "react-hot-toast";
 
 import { MoreHorizontal } from "@/components/icons";
 import { PieShape } from "@/components/charts/pie-shape";
@@ -37,6 +38,28 @@ export default function BudgetsPage() {
 
   const totalSpent = budgets.reduce((acc, curr) => acc + curr.value, 0);
   const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
+
+  const handleSubmitBudget = () => {
+    const maximum = Number(form.maximum);
+
+    if (!form.name.trim()) {
+      toast.error("Please enter a budget name.");
+      return;
+    }
+
+    if (Number.isNaN(maximum) || maximum <= 0) {
+      toast.error("Please enter a valid maximum spend.");
+      return;
+    }
+
+    dispatch(submitBudgetItem());
+    toast.success(modal?.type === "edit" ? "Budget updated." : "Budget added.");
+  };
+
+  const handleDeleteBudget = () => {
+    dispatch(deleteBudgetItem());
+    toast.success("Budget deleted.");
+  };
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
@@ -237,7 +260,7 @@ export default function BudgetsPage() {
                 Cancel
               </Button>
               <Button
-                onClick={() => dispatch(deleteBudgetItem())}
+                onClick={handleDeleteBudget}
                 className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
               >
                 Delete Budget
@@ -262,7 +285,7 @@ export default function BudgetsPage() {
                 >
                   Cancel
                 </Button>
-                <Button onClick={() => dispatch(submitBudgetItem())}>
+                <Button onClick={handleSubmitBudget}>
                   {modal?.type === "edit" ? "Save Changes" : "Add Budget"}
                 </Button>
               </div>
