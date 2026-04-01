@@ -1,6 +1,4 @@
-import * as React from "react";
-
-type IconProps = React.SVGProps<SVGSVGElement>;
+import { IconProps } from "@/types";
 
 export function HomeNavIcon(props: IconProps) {
   return (

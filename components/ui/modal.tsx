@@ -1,7 +1,6 @@
 "use client";
 
-import * as React from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useRef } from "react";
 
 import { X } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -17,35 +16,21 @@ export function Modal({
   className,
   panelClassName,
 }: ModalProps) {
-  const titleId = React.useId();
-  const descriptionId = React.useId();
+  const titleId = useId();
+  const descriptionId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
-    if (!open) {
-      return;
+  useEffect(() => {
+    if (open) {
+      panelRef.current?.focus();
     }
+  }, [open]);
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onOpenChange(false);
-      }
-    };
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, onOpenChange]);
-
-  if (!open || typeof document === "undefined") {
+  if (!open) {
     return null;
   }
 
-  return createPortal(
+  return (
     <div
       className={cn(
         "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.5)] px-4 py-6",
@@ -54,14 +39,21 @@ export function Modal({
       onMouseDown={() => onOpenChange(false)}
     >
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
+        tabIndex={-1}
         className={cn(
           "relative w-full max-w-140 overflow-hidden rounded-3xl bg-white shadow-[0_24px_80px_rgba(0,0,0,0.22)]",
           panelClassName,
         )}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            onOpenChange(false);
+          }
+        }}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[rgba(32,31,36,0.08)] px-6 py-5 sm:px-8">
@@ -99,7 +91,6 @@ export function Modal({
           </div>
         ) : null}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
