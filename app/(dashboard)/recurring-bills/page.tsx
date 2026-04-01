@@ -45,7 +45,7 @@ export default function RecurringBillsPage() {
 
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="w-full space-y-6 lg:w-1/3">
-            <Skeleton className="h-[116px] rounded-xl" />
+            <Skeleton className="h-29 rounded-xl" />
             <div className="rounded-xl bg-white p-6 shadow-sm">
               <Skeleton className="mb-4 h-7 w-24" />
               <div className="space-y-4">
@@ -67,7 +67,10 @@ export default function RecurringBillsPage() {
 
             <div className="space-y-4">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="flex items-center justify-between py-4 border-b border-gray-100 last:border-0">
+                <div
+                  key={i}
+                  className="flex items-center justify-between py-4 border-b border-gray-100 last:border-0"
+                >
                   <div className="flex items-center gap-3">
                     <Skeleton className="h-10 w-10 rounded-full" />
                     <Skeleton className="h-4 w-32" />
