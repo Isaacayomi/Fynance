@@ -18,9 +18,9 @@ const buttonVariants = {
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "default", ...props }, ref) => {
     return (
-      <button
+        <button
         className={cn(
-          "inline-flex h-13.25 items-center justify-center rounded-lg px-6 py-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-(--color-primary-dark) disabled:pointer-events-none disabled:opacity-50",
+          "inline-flex h-13.25 cursor-pointer items-center justify-center rounded-lg px-6 py-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-(--color-primary-dark) disabled:pointer-events-none disabled:cursor-default disabled:opacity-50",
           buttonVariants[variant],
           className,
         )}
