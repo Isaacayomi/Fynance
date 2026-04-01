@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, type FormEvent } from "react";
 import toast from "react-hot-toast";
 
 import { Eye, EyeOff } from "@/components/icons";
@@ -11,41 +11,48 @@ import { Input } from "@/components/ui/input";
 import { authenticateUser, demoCredentials, saveAuthSession } from "@/lib/auth";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { login } from "@/lib/store/features/auth/authSlice";
-import { setLoginShowPassword } from "@/lib/store/features/ui/uiSlice";
+import {
+  resetLoginForm,
+  setLoginEmail,
+  setLoginError,
+  setLoginPassword,
+  setLoginShowPassword,
+} from "@/lib/store/features/ui/uiSlice";
 
 export default function LoginPage() {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const showPassword = useAppSelector((state) => state.ui.loginShowPassword);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const form = useAppSelector((state) => state.ui.loginForm);
 
   useEffect(() => {
+    dispatch(resetLoginForm());
+    dispatch(setLoginShowPassword(false));
+
     if (isAuthenticated) {
       // Already signed in, so send the user straight to the dashboard.
       router.replace("/");
     }
-  }, [isAuthenticated, router]);
+  }, [dispatch, isAuthenticated, router]);
 
   const handleDemoFill = () => {
     // Preload the sample account to make testing the login flow faster.
-    setEmail(demoCredentials.email);
-    setPassword(demoCredentials.password);
-    setError("");
+    dispatch(setLoginEmail(demoCredentials.email));
+    dispatch(setLoginPassword(demoCredentials.password));
+    dispatch(setLoginError(""));
     toast("Demo details filled.");
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError("");
+    dispatch(setLoginError(""));
 
     // Authenticate against local storage and the bundled demo account.
-    const user = authenticateUser(email, password);
+    const user = authenticateUser(form.email, form.password);
 
     if (!user) {
-      setError("Invalid email or password.");
+      dispatch(setLoginError("Invalid email or password."));
       toast.error("Invalid email or password.");
       return;
     }
@@ -75,8 +82,8 @@ export default function LoginPage() {
             placeholder="e.g. johndoe@gmail.com"
             className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
             autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            value={form.email}
+            onChange={(event) => dispatch(setLoginEmail(event.target.value))}
             required
           />
         </div>
@@ -88,8 +95,8 @@ export default function LoginPage() {
               type={showPassword ? "text" : "password"}
               className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8] pr-11"
               autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              value={form.password}
+              onChange={(event) => dispatch(setLoginPassword(event.target.value))}
               required
             />
             <button
@@ -103,9 +110,9 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {error ? (
+        {form.error ? (
           <p className="text-xs text-(--color-accent-red)" role="alert">
-            {error}
+            {form.error}
           </p>
         ) : null}
 
