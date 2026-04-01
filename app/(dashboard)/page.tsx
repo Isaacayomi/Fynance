@@ -1,109 +1,51 @@
 "use client";
 
+import Link from "next/link";
 import { Pie, PieChart, Tooltip } from "recharts";
 
 import { ChevronRight } from "@/components/icons";
 import { PieShape } from "@/components/charts/pie-shape";
 import { PieTooltip } from "@/components/charts/pie-tooltip";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { Skeleton } from "@/components/ui/skeleton";
-import { chartData, transactions } from "@/lib/constant";
-import { useLoading } from "@/lib/hooks/use-loading";
-import Link from "next/link";
+import { useAppSelector } from "@/lib/store/hooks";
+import { formatCurrency } from "@/lib/utils";
 
 export default function OverviewPage() {
-  const isLoading = useLoading();
+  const budgets = useAppSelector((state) => state.budgets.items);
+  const bills = useAppSelector((state) => state.bills.items);
+  const pots = useAppSelector((state) => state.pots.items);
+  const finance = useAppSelector((state) => state.finance);
 
-  const pieData = chartData.map((entry) => ({
+  const budgetChartData = budgets.map((entry) => ({
     ...entry,
+    value: entry.value,
     fill: entry.color,
   }));
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <h1 className="mb-8 text-3xl font-bold text-gray-900">Overview</h1>
+  const totalSpent = budgets.reduce((acc, curr) => acc + curr.value, 0);
+  const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
+  const totalSaved = pots.reduce((acc, curr) => acc + curr.saved, 0);
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {[...Array(3)].map((_, i) => (
-            <Skeleton key={i} className="h-30 rounded-xl" />
-          ))}
-        </div>
+  const totalIncome = finance.transactions
+    .filter((transaction) => transaction.isPositive)
+    .reduce((acc, transaction) => acc + transaction.amount, 0);
+  const totalExpenses = finance.transactions
+    .filter((transaction) => !transaction.isPositive)
+    .reduce((acc, transaction) => acc + transaction.amount, 0);
+  const currentBalance =
+    finance.openingBalance + totalIncome - totalExpenses;
 
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="space-y-6">
-            <section className="rounded-xl bg-white p-6 shadow-sm">
-              <div className="mb-6 flex items-center justify-between">
-                <Skeleton className="h-6 w-24" />
-                <Skeleton className="h-4 w-20" />
-              </div>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Skeleton className="h-22" />
-                <div className="grid grid-cols-2 gap-4">
-                  {[...Array(4)].map((_, i) => (
-                    <Skeleton key={i} className="h-10" />
-                  ))}
-                </div>
-              </div>
-            </section>
+  const recentTransactions = finance.transactions.slice(0, 5);
 
-            <section className="rounded-xl bg-white p-6 shadow-sm">
-              <div className="mb-6 flex items-center justify-between">
-                <Skeleton className="h-6 w-32" />
-                <Skeleton className="h-4 w-16" />
-              </div>
-              <div className="space-y-4">
-                {[...Array(5)].map((_, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between py-2"
-                  >
-                    <div className="flex items-center gap-3">
-                      <Skeleton className="h-8 w-8 rounded-full" />
-                      <Skeleton className="h-4 w-24" />
-                    </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <Skeleton className="h-4 w-16" />
-                      <Skeleton className="h-3 w-12" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-
-          <div className="space-y-6">
-            <section className="rounded-xl bg-white p-6 shadow-sm">
-              <div className="mb-6 flex items-center justify-between">
-                <Skeleton className="h-6 w-24" />
-                <Skeleton className="h-4 w-20" />
-              </div>
-              <div className="flex items-center gap-6">
-                <Skeleton className="h-64 w-64 rounded-full" />
-                <div className="flex flex-col gap-4">
-                  {[...Array(4)].map((_, i) => (
-                    <Skeleton key={i} className="h-10 w-24" />
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            <section className="rounded-xl bg-white p-6 shadow-sm">
-              <div className="mb-6 flex items-center justify-between">
-                <Skeleton className="h-6 w-36" />
-                <Skeleton className="h-4 w-20" />
-              </div>
-              <div className="space-y-4">
-                {[...Array(3)].map((_, i) => (
-                  <Skeleton key={i} className="h-14 rounded-lg" />
-                ))}
-              </div>
-            </section>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const paidBills = bills
+    .filter((bill) => bill.status === "paid")
+    .reduce((acc, bill) => acc + bill.amount, 0);
+  const upcomingBills = bills
+    .filter((bill) => bill.status === "upcoming")
+    .reduce((acc, bill) => acc + bill.amount, 0);
+  const dueSoonBills = bills
+    .filter((bill) => bill.status === "due-soon")
+    .reduce((acc, bill) => acc + bill.amount, 0);
 
   return (
     <div className="space-y-6">
@@ -112,20 +54,22 @@ export default function OverviewPage() {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <div className="rounded-xl bg-(--color-primary-dark) p-6 text-white shadow-sm">
           <p className="mb-2 text-sm font-medium opacity-80">Current Balance</p>
-          <p className="text-3xl font-bold tracking-tight">$4,836.00</p>
+          <p className="text-3xl font-bold tracking-tight">
+            {formatCurrency(currentBalance)}
+          </p>
         </div>
 
         <div className="rounded-xl bg-white p-6 shadow-sm">
           <p className="mb-2 text-sm font-medium text-gray-500">Income</p>
           <p className="text-3xl font-bold tracking-tight text-gray-900">
-            $3,814.25
+            {formatCurrency(totalIncome)}
           </p>
         </div>
 
         <div className="rounded-xl bg-white p-6 shadow-sm">
           <p className="mb-2 text-sm font-medium text-gray-500">Expenses</p>
           <p className="text-3xl font-bold tracking-tight text-gray-900">
-            $1,700.50
+            {formatCurrency(totalExpenses)}
           </p>
         </div>
       </div>
@@ -152,27 +96,25 @@ export default function OverviewPage() {
                   <p className="text-sm font-medium tracking-tight text-gray-500">
                     Total Saved
                   </p>
-                  <p className="mt-1 text-2xl font-bold text-gray-900">$850</p>
+                  <p className="mt-1 text-2xl font-bold text-gray-900">
+                    {formatCurrency(totalSaved)}
+                  </p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1 border-l-4 border-l-(--color-accent-green) pl-3">
-                  <span className="text-xs text-gray-500">Savings</span>
-                  <span className="font-bold text-gray-900">$159</span>
-                </div>
-                <div className="flex flex-col gap-1 border-l-4 border-l-(--color-accent-cyan) pl-3">
-                  <span className="text-xs text-gray-500">Gift</span>
-                  <span className="font-bold text-gray-900">$40</span>
-                </div>
-                <div className="flex flex-col gap-1 border-l-4 border-l-(--color-accent-navy) pl-3">
-                  <span className="text-xs text-gray-500">Concert</span>
-                  <span className="font-bold text-gray-900">$110</span>
-                </div>
-                <div className="flex flex-col gap-1 border-l-4 border-l-(--color-accent-yellow) pl-3">
-                  <span className="text-xs text-gray-500">New Laptop</span>
-                  <span className="font-bold text-gray-900">$10</span>
-                </div>
+                {pots.slice(0, 4).map((pot) => (
+                  <div
+                    key={pot.title}
+                    className="flex flex-col gap-1 border-l-4 pl-3"
+                    style={{ borderLeftColor: pot.color }}
+                  >
+                    <span className="text-xs text-gray-500">{pot.title}</span>
+                    <span className="font-bold text-gray-900">
+                      {formatCurrency(pot.saved)}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
@@ -189,9 +131,9 @@ export default function OverviewPage() {
             </div>
 
             <div className="space-y-4">
-              {transactions.map((transaction) => (
+              {recentTransactions.map((transaction) => (
                 <div
-                  key={`${transaction.name}-${transaction.date}`}
+                  key={transaction.id}
                   className="flex items-center justify-between border-b border-b-gray-100 py-2 last:border-b-0"
                 >
                   <div className="flex items-center gap-3">
@@ -201,8 +143,11 @@ export default function OverviewPage() {
                       className="h-8 w-8 shrink-0"
                     />
                     <div>
-                      <p className="font-bold text-sm text-gray-900">
+                      <p className="text-sm font-bold text-gray-900">
                         {transaction.name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {transaction.category}
                       </p>
                     </div>
                   </div>
@@ -211,7 +156,11 @@ export default function OverviewPage() {
                     <p
                       className={`text-sm font-bold ${transaction.isPositive ? "text-(--color-accent-green)" : "text-gray-900"}`}
                     >
-                      {transaction.amount}
+                      {formatCurrency(
+                        transaction.isPositive
+                          ? transaction.amount
+                          : -transaction.amount,
+                      )}
                     </p>
                     <p className="text-xs text-gray-500">{transaction.date}</p>
                   </div>
@@ -238,24 +187,28 @@ export default function OverviewPage() {
                 <PieChart width={256} height={256}>
                   <Tooltip content={<PieTooltip />} cursor={false} />
                   <Pie
-                    data={pieData}
+                    data={budgetChartData}
                     nameKey="name"
                     innerRadius={80}
                     outerRadius={110}
                     paddingAngle={0}
                     dataKey="value"
                     shape={PieShape}
-                  ></Pie>
+                  />
                 </PieChart>
 
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center flex-col gap-0.5">
-                  <p className="text-3xl font-bold text-gray-900">$338</p>
-                  <p className="text-xs text-gray-500">of $975 limit</p>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center">
+                  <p className="text-3xl font-bold text-gray-900">
+                    {formatCurrency(totalSpent)}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    of {formatCurrency(totalLimit)} limit
+                  </p>
                 </div>
               </div>
 
               <div className="flex flex-col gap-4">
-                {chartData.map((item) => (
+                {budgetChartData.map((item) => (
                   <div
                     key={item.name}
                     className="flex flex-col gap-1 border-l-4 pl-3"
@@ -263,7 +216,7 @@ export default function OverviewPage() {
                   >
                     <span className="text-xs text-gray-500">{item.name}</span>
                     <span className="font-bold text-gray-900">
-                      ${item.value}
+                      {formatCurrency(item.value)}
                     </span>
                   </div>
                 ))}
@@ -289,19 +242,25 @@ export default function OverviewPage() {
                 <span className="text-sm font-medium text-gray-600">
                   Paid Bills
                 </span>
-                <span className="text-sm font-bold text-gray-900">$190.00</span>
+                <span className="text-sm font-bold text-gray-900">
+                  {formatCurrency(paidBills)}
+                </span>
               </div>
               <div className="flex justify-between rounded-lg border-l-4 border-l-(--color-accent-yellow) bg-(--color-beige-bg) p-4">
                 <span className="text-sm font-medium text-gray-600">
                   Total Upcoming
                 </span>
-                <span className="text-sm font-bold text-gray-900">$194.98</span>
+                <span className="text-sm font-bold text-gray-900">
+                  {formatCurrency(upcomingBills)}
+                </span>
               </div>
               <div className="flex justify-between rounded-lg border-l-4 border-l-(--color-accent-cyan) bg-(--color-beige-bg) p-4">
                 <span className="text-sm font-medium text-gray-600">
                   Due Soon
                 </span>
-                <span className="text-sm font-bold text-gray-900">$59.98</span>
+                <span className="text-sm font-bold text-gray-900">
+                  {formatCurrency(dueSoonBills)}
+                </span>
               </div>
             </div>
           </section>
