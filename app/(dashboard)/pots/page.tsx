@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
+import toast from "react-hot-toast";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import {
   closePotsModal,
@@ -36,6 +37,43 @@ export default function PotsPage() {
       ? pots[modal.index]
       : null;
 
+  const handleSubmitPot = () => {
+    if (modal?.type === "add" || modal?.type === "withdraw") {
+      const parsedAmount = Number(amount);
+
+      if (Number.isNaN(parsedAmount) || parsedAmount <= 0) {
+        toast.error("Please enter a valid amount.");
+        return;
+      }
+
+      dispatch(submitPotMoney());
+      toast.success(
+        modal.type === "add" ? "Money added to pot." : "Money withdrawn.",
+      );
+      return;
+    }
+
+    const target = Number(potForm.target);
+
+    if (!potForm.title.trim()) {
+      toast.error("Please enter a pot name.");
+      return;
+    }
+
+    if (Number.isNaN(target) || target <= 0) {
+      toast.error("Please enter a valid target amount.");
+      return;
+    }
+
+    dispatch(submitPotItem());
+    toast.success(modal?.type === "edit" ? "Pot updated." : "Pot added.");
+  };
+
+  const handleDeletePot = () => {
+    dispatch(deletePotItem());
+    toast.success("Pot deleted.");
+  };
+
   const footer =
     modal?.type === "delete" ? (
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -43,7 +81,7 @@ export default function PotsPage() {
           Cancel
         </Button>
         <Button
-          onClick={() => dispatch(deletePotItem())}
+          onClick={handleDeletePot}
           className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
         >
           Delete Pot
@@ -70,13 +108,7 @@ export default function PotsPage() {
         <Button variant="outline" onClick={() => dispatch(closePotsModal())}>
           Cancel
         </Button>
-        <Button
-          onClick={
-            modal.type === "create" || modal.type === "edit"
-              ? () => dispatch(submitPotItem())
-              : () => dispatch(submitPotMoney())
-          }
-        >
+        <Button onClick={handleSubmitPot}>
           {modal.type === "create"
             ? "Add Pot"
             : modal.type === "edit"

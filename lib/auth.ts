@@ -3,6 +3,7 @@ import type { AuthUser } from "@/types";
 const AUTH_SESSION_KEY = "finance-app-auth-session";
 const AUTH_ACCOUNTS_KEY = "finance-app-auth-accounts";
 
+// Demo Password
 export const demoCredentials = {
   name: "Demo User",
   email: "demo@finance.app",
@@ -66,7 +67,10 @@ function saveAuthAccounts(accounts: StoredAuthAccount[]) {
   writeJSON(AUTH_ACCOUNTS_KEY, accounts);
 }
 
-export function authenticateUser(email: string, password: string): AuthUser | null {
+export function authenticateUser(
+  email: string,
+  password: string,
+): AuthUser | null {
   const normalizedEmail = email.trim().toLowerCase();
   const normalizedPassword = password.trim();
 

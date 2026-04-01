@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import toast from "react-hot-toast";
 
 import { Eye, EyeOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authenticateUser, saveAuthSession } from "@/lib/auth";
+import { authenticateUser, demoCredentials, saveAuthSession } from "@/lib/auth";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { login } from "@/lib/store/features/auth/authSlice";
 import { setLoginShowPassword } from "@/lib/store/features/ui/uiSlice";
@@ -27,6 +28,13 @@ export default function LoginPage() {
     }
   }, [isAuthenticated, router]);
 
+  const handleDemoFill = () => {
+    setEmail(demoCredentials.email);
+    setPassword(demoCredentials.password);
+    setError("");
+    toast("Demo details filled.");
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
@@ -35,29 +43,34 @@ export default function LoginPage() {
 
     if (!user) {
       setError("Invalid email or password.");
+      toast.error("Invalid email or password.");
       return;
     }
 
     saveAuthSession(user);
     dispatch(login(user));
+    toast.success("Logged in successfully.");
     router.replace("/");
   };
 
   return (
     <div className="space-y-8">
-      <h2 className="text-[32px] font-bold text-(--color-primary-dark)">
-        Login
-      </h2>
+      <div className="space-y-3">
+        <h2 className="text-[32px] font-bold text-(--color-primary-dark)">
+          Login
+        </h2>
+        <p className="text-sm leading-6 text-[#696868]">
+          Sign in to your account to continue.
+        </p>
+      </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-500">
-            Email
-          </label>
+          <label className="text-xs font-bold text-gray-500">Email</label>
           <Input
             type="email"
             placeholder="e.g. johndoe@gmail.com"
-            className="h-12"
+            className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -66,13 +79,11 @@ export default function LoginPage() {
         </div>
 
         <div className="relative space-y-1">
-          <label className="text-xs font-bold text-gray-500">
-            Password
-          </label>
+          <label className="text-xs font-bold text-gray-500">Password</label>
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
-              className="h-12 pr-11"
+              className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8] pr-11"
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -89,16 +100,41 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {error && (
+        {error ? (
           <p className="text-xs text-(--color-accent-red)" role="alert">
             {error}
           </p>
-        )}
+        ) : null}
 
-        <Button className="w-full" type="submit">
+        <Button className="h-12 w-full rounded-[20px]" type="submit">
           Login
         </Button>
       </form>
+
+      <div className="rounded-[24px] border border-[rgba(39,124,120,0.14)] bg-[rgba(39,124,120,0.06)] p-4">
+        <div className="space-y-3">
+          <div>
+            <p className="text-sm font-semibold text-(--color-primary-dark)">
+              Demo login
+            </p>
+            <p className="mt-1 text-sm text-[#696868]">
+              Email: {demoCredentials.email}
+            </p>
+            <p className="text-sm text-[#696868]">
+              Password: {demoCredentials.password}
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full rounded-[18px] border-[rgba(39,124,120,0.18)] bg-white/70"
+            onClick={handleDemoFill}
+          >
+            Fill demo details
+          </Button>
+        </div>
+      </div>
 
       <p className="text-center text-sm text-gray-500">
         Need an account?{" "}
