@@ -38,6 +38,7 @@ export default function PotsPage() {
       : null;
 
   const handleSubmitPot = () => {
+    // The same button handles both pot edits and money transfers.
     if (modal?.type === "add" || modal?.type === "withdraw") {
       const parsedAmount = Number(amount);
 
@@ -70,6 +71,7 @@ export default function PotsPage() {
   };
 
   const handleDeletePot = () => {
+    // Keep destructive actions explicit and visible to the user.
     dispatch(deletePotItem());
     toast.success("Pot deleted.");
   };

@@ -26,11 +26,13 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isAuthenticated) {
+      // Protect dashboard routes by forcing unauthenticated users back to login.
       router.replace("/login");
     }
   }, [isAuthenticated, router]);
 
   const handleLogout = () => {
+    // Clear the saved session before resetting auth state.
     clearAuthSession();
     dispatch(logout());
     toast.success("Signed out.");

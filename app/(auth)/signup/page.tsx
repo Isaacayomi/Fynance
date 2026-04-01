@@ -26,6 +26,7 @@ export default function SignUpPage() {
 
   useEffect(() => {
     if (isAuthenticated) {
+      // Authenticated users do not need to stay on the sign-up screen.
       router.replace("/");
     }
   }, [isAuthenticated, router]);
@@ -34,6 +35,7 @@ export default function SignUpPage() {
     event.preventDefault();
     setError("");
 
+    // Keep the validation lightweight but explicit for local demo accounts.
     if (name.trim().length < 2) {
       setError("Please enter your full name.");
       toast.error("Please enter your full name.");
@@ -52,6 +54,7 @@ export default function SignUpPage() {
       return;
     }
 
+    // Persist the new account in local storage and sign the user in immediately.
     const user = registerUser(name, email, password);
     saveAuthSession(user);
     dispatch(login(user));

@@ -25,8 +25,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${publicSans.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
+        {/* Keep app state available across all routes. */}
         <StoreProvider>
           {children}
+          {/* Global toast host used by auth and dashboard actions. */}
           <Toaster
             position="bottom-right"
             toastOptions={{
