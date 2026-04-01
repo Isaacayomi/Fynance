@@ -5,7 +5,7 @@ import {
   RecurringBillsNavIcon,
   TransactionsNavIcon,
 } from "@/components/navigation/nav-icons";
-import {
+import type {
   Bill,
   Budget,
   BudgetForm,
@@ -142,7 +142,7 @@ export const initialTransactions: Transaction[] = [
   },
 ];
 
-export const initialBudgets: Budget[] = [
+export const initialBudgets = [
   {
     name: "Entertainment",
     value: 50,
@@ -167,15 +167,15 @@ export const initialBudgets: Budget[] = [
     maximum: 100,
     color: "var(--color-accent-purple)",
   },
-];
+] satisfies Budget[];
 
-export const defaultForm: BudgetForm = {
+export const defaultForm = {
   name: "",
   maximum: "",
   color: "var(--color-accent-green)",
-};
+} satisfies BudgetForm;
 
-export const initialPots: Pot[] = [
+export const initialPots = [
   {
     title: "Savings",
     saved: 159,
@@ -200,10 +200,10 @@ export const initialPots: Pot[] = [
     target: 1000,
     color: "var(--color-accent-yellow)",
   },
-];
+] satisfies Pot[];
 
-export const defaultPotForm: PotForm = {
+export const defaultPotForm = {
   title: "",
   target: "",
   color: "var(--color-accent-green)",
-};
+} satisfies PotForm;
