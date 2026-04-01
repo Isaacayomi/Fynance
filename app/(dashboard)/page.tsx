@@ -26,7 +26,7 @@ export default function OverviewPage() {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {[...Array(3)].map((_, i) => (
-            <Skeleton key={i} className="h-[120px] rounded-xl" />
+            <Skeleton key={i} className="h-30 rounded-xl" />
           ))}
         </div>
 
@@ -38,7 +38,7 @@ export default function OverviewPage() {
                 <Skeleton className="h-4 w-20" />
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Skeleton className="h-[88px]" />
+                <Skeleton className="h-22" />
                 <div className="grid grid-cols-2 gap-4">
                   {[...Array(4)].map((_, i) => (
                     <Skeleton key={i} className="h-10" />
@@ -95,7 +95,7 @@ export default function OverviewPage() {
               </div>
               <div className="space-y-4">
                 {[...Array(3)].map((_, i) => (
-                  <Skeleton key={i} className="h-[56px] rounded-lg" />
+                  <Skeleton key={i} className="h-14 rounded-lg" />
                 ))}
               </div>
             </section>
