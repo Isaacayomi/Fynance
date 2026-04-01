@@ -94,8 +94,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               <p className="text-xs uppercase tracking-[0.16em] text-gray-400">
                 Signed in as
               </p>
-              <p className="mt-1 font-semibold">{user?.name ?? "Demo User"}</p>
-              <p className="text-gray-400">{user?.email ?? "demo@finance.app"}</p>
+              <p
+                className="mt-1 max-w-full truncate font-semibold"
+                title={user?.email ?? "demo@finance.app"}
+              >
+                {user?.name ?? "Demo User"}
+              </p>
             </div>
           ) : null}
 
