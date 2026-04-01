@@ -114,7 +114,7 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <div className="rounded-[24px] border border-[rgba(39,124,120,0.14)] bg-[rgba(39,124,120,0.06)] p-4">
+      <div className="rounded-3xl border border-[rgba(39,124,120,0.14)] bg-[rgba(39,124,120,0.06)] p-4">
         <div className="space-y-3">
           <div>
             <p className="text-sm font-semibold text-(--color-primary-dark)">

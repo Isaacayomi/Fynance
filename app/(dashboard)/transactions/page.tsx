@@ -10,11 +10,14 @@ import {
   Search,
 } from "@/components/icons";
 import { PersonAvatar } from "@/components/ui/person-avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { useLoading } from "@/lib/hooks/use-loading";
 import { setTransactionsSearchTerm } from "@/lib/store/features/ui/uiSlice";
 import { transactions } from "@/lib/constant";
 
 export default function TransactionsPage() {
+  const isLoading = useLoading();
   const dispatch = useAppDispatch();
   const searchTerm = useAppSelector((state) => state.ui.transactionsSearchTerm);
 
@@ -28,6 +31,48 @@ export default function TransactionsPage() {
       ),
     [searchTerm],
   );
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto w-full max-w-5xl space-y-6">
+        <Skeleton className="mb-8 h-10 w-48" />
+
+        <div className="rounded-xl bg-white p-6 shadow-sm">
+          <div className="mb-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <Skeleton className="h-10 w-full sm:max-w-xs" />
+            <div className="flex w-full gap-4 sm:w-auto">
+              <Skeleton className="h-10 w-32" />
+              <Skeleton className="h-10 w-40" />
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="flex items-center justify-between py-4 border-b border-gray-100 last:border-0">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-10 w-10 rounded-full" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+                <Skeleton className="hidden h-4 w-24 md:block" />
+                <Skeleton className="hidden h-4 w-24 sm:block" />
+                <Skeleton className="h-4 w-20" />
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex items-center justify-between pt-4">
+            <Skeleton className="h-10 w-24" />
+            <div className="hidden gap-2 sm:flex">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-10 w-10" />
+              ))}
+            </div>
+            <Skeleton className="h-10 w-24" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">

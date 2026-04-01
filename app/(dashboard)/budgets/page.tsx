@@ -10,8 +10,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { PersonAvatar } from "@/components/ui/person-avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { useLoading } from "@/lib/hooks/use-loading";
 import {
   closeBudgetsModal,
   deleteBudgetItem,
@@ -26,6 +28,7 @@ import {
 import { budgetColorOptions } from "@/lib/constant";
 
 export default function BudgetsPage() {
+  const isLoading = useLoading();
   const dispatch = useAppDispatch();
   const budgets = useAppSelector((state) => state.budgets.items);
   const modal = useAppSelector((state) => state.budgets.modal);
@@ -62,6 +65,57 @@ export default function BudgetsPage() {
     dispatch(deleteBudgetItem());
     toast.success("Budget deleted.");
   };
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
+        <div className="mb-8 flex items-center justify-between">
+          <Skeleton className="h-10 w-32" />
+          <Skeleton className="h-10 w-44 rounded-lg" />
+        </div>
+
+        <div className="flex flex-col gap-6 lg:flex-row">
+          <div className="w-full rounded-[20px] bg-white p-6 shadow-sm lg:w-[40%]">
+            <div className="mb-6 flex justify-center">
+              <Skeleton className="h-64 w-64 rounded-full" />
+            </div>
+            <Skeleton className="mb-4 h-7 w-40" />
+            <div className="space-y-4">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="flex items-center justify-between py-2">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-5 w-1 rounded-full" />
+                    <Skeleton className="h-4 w-24" />
+                  </div>
+                  <Skeleton className="h-4 w-32" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="w-full space-y-6 lg:w-[60%]">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="rounded-[20px] bg-white p-6 shadow-sm">
+                <div className="mb-6 flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <Skeleton className="h-4 w-4 rounded-full" />
+                    <Skeleton className="h-6 w-32" />
+                  </div>
+                  <Skeleton className="h-5 w-5" />
+                </div>
+                <Skeleton className="mb-2 h-4 w-40" />
+                <Skeleton className="mb-4 h-8 w-full rounded-[14px]" />
+                <div className="grid grid-cols-2 gap-4">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
