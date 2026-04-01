@@ -25,11 +25,11 @@ export type ActiveShapeProps = {
 };
 
 export type Transaction = {
-  id?: number;
+  id: string;
   name: string;
   category: string;
   date: string;
-  amount: string;
+  amount: number;
   isPositive: boolean;
 };
 
@@ -69,6 +69,13 @@ export type PersonAvatarProps = {
 export type AuthUser = {
   name: string;
   email: string;
+};
+
+export type AuthFormState = {
+  name?: string;
+  email: string;
+  password: string;
+  error: string;
 };
 
 export type Budget = {
@@ -118,6 +125,17 @@ export type PotForm = {
   color: string;
 };
 
+export type LedgerState = {
+  openingBalance: number;
+  transactions: Transaction[];
+};
+
+export type FinanceState = LedgerState;
+
+export type BillsState = {
+  items: Bill[];
+};
+
 export type PotsState = {
   items: Pot[];
   modal: PotModalState;
@@ -129,6 +147,8 @@ export type UiState = {
   sidebarMinimized: boolean;
   loginShowPassword: boolean;
   signupShowPassword: boolean;
+  loginForm: AuthFormState;
+  signupForm: AuthFormState;
   transactionsSearchTerm: string;
   recurringBillsSearchTerm: string;
 };
