@@ -4,11 +4,8 @@ import { MoreHorizontal } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
-import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
-import toast from "react-hot-toast";
-import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
-import { useLoading } from "@/lib/hooks/use-loading";
+import { potColorOptions } from "@/lib/constant";
+import { recordPotContribution, recordPotWithdrawal } from "@/lib/store/features/finance/financeSlice";
 import {
   closePotsModal,
   deletePotItem,
@@ -25,23 +22,33 @@ import {
   submitPotItem,
   submitPotMoney,
 } from "@/lib/store/features/pots/potsSlice";
-import { potColorOptions } from "@/lib/constant";
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { formatCurrency, cn } from "@/lib/utils";
+import toast from "react-hot-toast";
 
 export default function PotsPage() {
-  const isLoading = useLoading();
   const dispatch = useAppDispatch();
   const pots = useAppSelector((state) => state.pots.items);
   const modal = useAppSelector((state) => state.pots.modal);
   const potForm = useAppSelector((state) => state.pots.form);
   const amount = useAppSelector((state) => state.pots.amount);
+  const finance = useAppSelector((state) => state.finance);
 
   const modalPot =
     modal && modal.type !== "create" && modal.type !== "delete"
       ? pots[modal.index]
       : null;
 
+  const liveBalance =
+    finance.openingBalance +
+    finance.transactions.reduce(
+      (acc, transaction) =>
+        acc + (transaction.isPositive ? transaction.amount : -transaction.amount),
+      0,
+    );
+
   const handleSubmitPot = () => {
-    // The same button handles both pot edits and money transfers.
+    // Add and withdraw flows also move money in the main ledger.
     if (modal?.type === "add" || modal?.type === "withdraw") {
       const parsedAmount = Number(amount);
 
@@ -50,7 +57,30 @@ export default function PotsPage() {
         return;
       }
 
+      if (modal.type === "add" && parsedAmount > liveBalance) {
+        toast.error("Not enough money in the main account.");
+        return;
+      }
+
+      if (modal.type === "withdraw" && modalPot && parsedAmount > modalPot.saved) {
+        toast.error("You cannot withdraw more than the pot holds.");
+        return;
+      }
+
       dispatch(submitPotMoney());
+      dispatch(
+        modal.type === "add"
+          ? recordPotContribution({
+              name: modalPot?.title ?? "Pot transfer",
+              category: "Pot savings",
+              amount: parsedAmount,
+            })
+          : recordPotWithdrawal({
+              name: modalPot?.title ?? "Pot transfer",
+              category: "Pot withdrawal",
+              amount: parsedAmount,
+            }),
+      );
       toast.success(
         modal.type === "add" ? "Money added to pot." : "Money withdrawn.",
       );
@@ -125,46 +155,6 @@ export default function PotsPage() {
       </div>
     ) : null;
 
-  if (isLoading) {
-    return (
-      <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
-        <div className="mb-8 flex items-center justify-between">
-          <Skeleton className="h-10 w-24" />
-          <Skeleton className="h-10 w-40 rounded-lg" />
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="rounded-[20px] bg-white p-6 shadow-sm">
-              <div className="mb-6 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <Skeleton className="h-4 w-4 rounded-full" />
-                  <Skeleton className="h-6 w-32" />
-                </div>
-                <Skeleton className="h-5 w-5" />
-              </div>
-              <div className="mb-4 flex items-end justify-between">
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="h-8 w-32" />
-                </div>
-              </div>
-              <Skeleton className="mb-3 h-2 w-full rounded-full" />
-              <div className="mb-6 flex items-center justify-between">
-                <Skeleton className="h-3 w-10" />
-                <Skeleton className="h-3 w-24" />
-              </div>
-              <div className="flex gap-4">
-                <Skeleton className="h-11 flex-1 rounded-[14px]" />
-                <Skeleton className="h-11 flex-1 rounded-[14px]" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
@@ -208,7 +198,7 @@ export default function PotsPage() {
                   Total Saved
                 </p>
                 <p className="text-3xl font-bold tracking-tight text-gray-900">
-                  ${pot.saved.toFixed(2)}
+                  {formatCurrency(pot.saved)}
                 </p>
               </div>
 
@@ -227,7 +217,7 @@ export default function PotsPage() {
                   {percentage.toFixed(1)}%
                 </span>
                 <span className="text-xs font-medium text-gray-500">
-                  Target of ${pot.target}
+                  Target of {formatCurrency(pot.target)}
                 </span>
               </div>
 
@@ -235,7 +225,7 @@ export default function PotsPage() {
                 <button
                   type="button"
                   onClick={() => dispatch(openAddMoneyModal(index))}
-                  className="flex-1 rounded-[14px] bg-(--color-beige-bg)py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
+                  className="flex-1 rounded-[14px] bg-(--color-beige-bg) py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
                 >
                   + Add Money
                 </button>
@@ -356,7 +346,8 @@ export default function PotsPage() {
                     {modalPot.title}
                   </p>
                   <p className="text-sm text-gray-500">
-                    Saved ${modalPot.saved.toFixed(2)} of ${modalPot.target}
+                    Saved {formatCurrency(modalPot.saved)} of{" "}
+                    {formatCurrency(modalPot.target)}
                   </p>
                 </div>
                 <div
@@ -382,7 +373,8 @@ export default function PotsPage() {
                       {modalPot.title}
                     </p>
                     <p className="text-sm text-gray-500">
-                      Saved ${modalPot.saved.toFixed(2)} of ${modalPot.target}
+                      Saved {formatCurrency(modalPot.saved)} of{" "}
+                      {formatCurrency(modalPot.target)}
                     </p>
                   </div>
                   <div
