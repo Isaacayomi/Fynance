@@ -17,6 +17,7 @@ export default function SignUpPage() {
   const router = useRouter();
   const showPassword = useAppSelector((state) => state.ui.signupShowPassword);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,17 +33,7 @@ export default function SignUpPage() {
     event.preventDefault();
     setError("");
 
-    if (name.trim().length < 2) {
-      setError("Please enter your name.");
-      return;
-    }
-
-    if (!email.trim()) {
-      setError("Please enter an email address.");
-      return;
-    }
-
-    if (password.trim().length < 8) {
+    if (password.length < 8) {
       setError("Password must be at least 8 characters.");
       return;
     }
@@ -54,93 +45,87 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-[rgba(32,31,36,0.08)] bg-white p-8 shadow-[0_20px_60px_rgba(0,0,0,0.08)]">
-      <div className="mb-8 space-y-3">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-(--color-accent-green)">
-          Get started
-        </p>
-        <h2 className="text-3xl font-bold text-gray-900">Sign Up</h2>
-        <p className="text-sm leading-6 text-[#696868]">
-          Create a local demo account and keep your progress in the browser.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <h2 className="text-[32px] font-bold text-(--color-primary-dark)">
+        Sign Up
+      </h2>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
-        <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-[0.12em] text-gray-500">
+        <div className="space-y-1">
+          <label className="text-xs font-bold text-gray-500">
             Name
           </label>
           <Input
             type="text"
             placeholder="e.g. John Doe"
-            className="w-full"
-            autoComplete="name"
+            className="h-12"
             value={name}
             onChange={(event) => setName(event.target.value)}
+            required
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="text-xs font-bold uppercase tracking-[0.12em] text-gray-500">
+        <div className="space-y-1">
+          <label className="text-xs font-bold text-gray-500">
             Email
           </label>
           <Input
             type="email"
             placeholder="e.g. johndoe@gmail.com"
-            className="w-full"
-            autoComplete="email"
+            className="h-12"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
+            required
           />
         </div>
 
-        <div className="relative space-y-2">
-          <label className="text-xs font-bold uppercase tracking-[0.12em] text-gray-500">
+        <div className="relative space-y-1">
+          <label className="text-xs font-bold text-gray-500">
             Create Password
           </label>
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
-              placeholder="Create a secure password"
-              className="w-full pr-10"
-              autoComplete="new-password"
+              placeholder="At least 8 characters"
+              className="h-12 pr-11"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
+              required
             />
             <button
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
               onClick={() => dispatch(setSignupShowPassword(!showPassword))}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          <p className="mt-1 text-right text-xs text-gray-400">
-            Passwords must be at least 8 characters
+          <p className="text-xs text-gray-500">
+            Password must be at least 8 characters
           </p>
         </div>
 
-        {error ? (
-          <p className="rounded-xl border border-[rgba(201,71,54,0.18)] bg-[rgba(201,71,54,0.08)] px-4 py-3 text-sm text-(--color-accent-red)">
+        {error && (
+          <p className="text-xs text-(--color-accent-red)" role="alert">
             {error}
           </p>
-        ) : null}
+        )}
 
-        <Button className="!mt-8 w-full" type="submit">
+        <Button className="w-full" type="submit">
           Create Account
         </Button>
       </form>
 
-      <div className="mt-6 text-center">
-        <span className="text-sm text-gray-500">Already have an account? </span>
+      <p className="text-center text-sm text-gray-500">
+        Already have an account?{" "}
         <Link
           href="/login"
-          className="border-b border-gray-900 pb-0.5 text-sm font-bold text-gray-900 transition-opacity hover:opacity-80"
+          className="font-bold text-(--color-primary-dark) underline transition-colors hover:text-black"
         >
           Login
         </Link>
-      </div>
+      </p>
     </div>
   );
 }

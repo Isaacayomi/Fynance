@@ -1,46 +1,51 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-(--color-beige-bg)">
-      <div className="hidden lg:flex lg:w-1/2 p-6 flex-col">
-        <div className="bg-(--color-primary-dark) text-white flex-1 rounded-2xl flex flex-col p-10 relative overflow-hidden">
-          <div className="text-3xl font-bold z-10">finance</div>
+    <div className="min-h-screen bg-(--color-beige-bg) lg:p-5">
+      <div className="mx-auto flex min-h-screen w-full max-w-[1440px] flex-col lg:grid lg:min-h-[calc(100vh-40px)] lg:grid-cols-[600px_1fr]">
+        {/* Desktop Sidebar */}
+        <section className="relative hidden overflow-hidden rounded-xl lg:block">
+          <div className="relative h-[calc(100vh-40px)] w-full">
+            <Image
+              src="/assets/images/auth-image.svg"
+              alt="Authentication illustration"
+              fill
+              priority
+              className="object-cover"
+            />
+            <div className="relative z-10 flex h-full flex-col p-10 text-white">
+              <div className="text-[32px] font-bold tracking-tighter lowercase leading-none">
+                finance
+              </div>
 
-          <div className="flex-1 flex items-center justify-center z-10">
-            <div className="w-full max-w-md h-80 bg-white/10 rounded-2xl border border-white/20 flex items-center justify-center backdrop-blur-sm">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="100"
-                height="100"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="opacity-50"
-              >
-                <rect width="20" height="14" x="2" y="5" rx="2" />
-                <line x1="2" x2="22" y1="10" y2="10" />
-              </svg>
+              <div className="mt-auto">
+                <h1 className="mb-6 text-[32px] font-bold leading-tight">
+                  Keep track of your money and save for your future
+                </h1>
+                <p className="text-sm leading-relaxed opacity-80 max-w-[445px]">
+                  Personal finance app puts you in control of your spending. Track
+                  transactions, set budgets, and add to savings pots easily.
+                </p>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div className="z-10 mt-auto pt-8">
-            <h1 className="mb-4 max-w-sm text-4xl font-bold">
-              Keep track of your money and save for your future
-            </h1>
-            <p className="max-w-sm text-sm text-gray-300">
-              Personal finance app puts you in control of your spending. Track
-              transactions, set budgets, and add to savings pots easily.
-            </p>
+        {/* Mobile Header */}
+        <header className="flex items-center justify-center rounded-b-lg bg-(--color-primary-dark) py-6 lg:hidden">
+          <div className="text-[32px] font-bold tracking-tighter lowercase leading-none text-white">
+            finance
           </div>
-        </div>
-      </div>
+        </header>
 
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12 lg:p-24">
-        {children}
+        {/* Auth Content */}
+        <main className="flex flex-1 items-center justify-center px-4 py-11 sm:px-8">
+          <div className="w-full max-w-[560px] rounded-xl bg-white px-8 py-8 sm:px-10 sm:py-10">
+            {children}
+          </div>
+        </main>
       </div>
     </div>
   );

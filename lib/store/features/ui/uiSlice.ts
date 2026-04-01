@@ -37,8 +37,8 @@ export const uiSlice = createSlice({
 export const {
   resetUiState,
   setLoginShowPassword,
-  setRecurringBillsSearchTerm,
   setSignupShowPassword,
+  setRecurringBillsSearchTerm,
   setTransactionsSearchTerm,
   toggleSidebarMinimized,
 } = uiSlice.actions;
