@@ -1,20 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 
 import { ChevronLeft, ChevronRight } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { clearAuthSession } from "@/lib/auth";
 
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import { logout } from "@/lib/store/features/auth/authSlice";
 import { toggleSidebarMinimized } from "@/lib/store/features/ui/uiSlice";
 import { cn } from "@/lib/utils";
 import { navItems } from "@/lib/constant";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const dispatch = useAppDispatch();
   const isMinimized = useAppSelector((state) => state.ui.sidebarMinimized);
+  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const user = useAppSelector((state) => state.auth.user);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.replace("/login");
+    }
+  }, [isAuthenticated, router]);
+
+  const handleLogout = () => {
+    clearAuthSession();
+    dispatch(logout());
+    router.replace("/login");
+  };
+
+  if (!isAuthenticated) {
+    return null;
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-(--color-beige-bg)">
@@ -62,6 +85,36 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="p-4">
+          {!isMinimized ? (
+            <div className="mb-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white">
+              <p className="text-xs uppercase tracking-[0.16em] text-gray-400">
+                Signed in as
+              </p>
+              <p className="mt-1 font-semibold">{user?.name ?? "Demo User"}</p>
+              <p className="text-gray-400">{user?.email ?? "demo@finance.app"}</p>
+            </div>
+          ) : null}
+
+          {!isMinimized ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleLogout}
+              className="mb-3 w-full border-white/10 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+            >
+              Sign Out
+            </Button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="mb-3 flex w-full items-center justify-center rounded-xl px-4 py-4 text-gray-400 transition-colors hover:text-white"
+              aria-label="Sign out"
+            >
+              <span className="text-sm font-semibold">Out</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => dispatch(toggleSidebarMinimized())}
