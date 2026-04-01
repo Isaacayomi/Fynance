@@ -1,8 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+
+import { X } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 type ModalProps = {
@@ -10,8 +12,8 @@ type ModalProps = {
   title: string;
   description?: string;
   onOpenChange: (open: boolean) => void;
-  children: React.ReactNode;
-  footer?: React.ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
   className?: string;
   panelClassName?: string;
 };
@@ -56,10 +58,10 @@ export function Modal({
 
   return createPortal(
     <div
-      className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center bg-[color:rgba(0,0,0,0.5)] px-4 py-6",
-        className,
-      )}
+        className={cn(
+          "fixed inset-0 z-50 flex items-center justify-center bg-[color:rgba(0,0,0,0.5)] px-4 py-6",
+          className,
+        )}
       onMouseDown={() => onOpenChange(false)}
     >
       <div

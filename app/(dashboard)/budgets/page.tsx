@@ -1,153 +1,44 @@
 "use client";
 
-import React, { useState } from "react";
-import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-import { MoreHorizontal } from "lucide-react";
+import { Cell, Pie, PieChart } from "recharts";
+
+import { MoreHorizontal } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { PersonAvatar } from "@/components/ui/person-avatar";
 import { cn } from "@/lib/utils";
-
-type Budget = {
-  name: string;
-  value: number;
-  maximum: number;
-  color: string;
-};
-
-type BudgetModalState =
-  | { type: "create" }
-  | { type: "edit"; index: number }
-  | { type: "delete"; index: number }
-  | null;
-
-type BudgetForm = {
-  name: string;
-  maximum: string;
-  color: string;
-};
-
-const budgetColors = [
-  { name: "Green", value: "var(--color-accent-green)" },
-  { name: "Cyan", value: "var(--color-accent-cyan)" },
-  { name: "Yellow", value: "var(--color-accent-yellow)" },
-  { name: "Navy", value: "var(--color-accent-navy)" },
-  { name: "Purple", value: "var(--color-accent-purple)" },
-  { name: "Red", value: "var(--color-accent-red)" },
-];
-
-const initialBudgets: Budget[] = [
-  {
-    name: "Entertainment",
-    value: 50,
-    maximum: 50,
-    color: "var(--color-accent-navy)",
-  },
-  {
-    name: "Bills",
-    value: 250,
-    maximum: 750,
-    color: "var(--color-accent-cyan)",
-  },
-  {
-    name: "Dining Out",
-    value: 75,
-    maximum: 75,
-    color: "var(--color-accent-yellow)",
-  },
-  {
-    name: "Personal Care",
-    value: 25,
-    maximum: 100,
-    color: "var(--color-accent-purple)",
-  },
-];
-
-const defaultForm: BudgetForm = {
-  name: "",
-  maximum: "",
-  color: "var(--color-accent-green)",
-};
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import {
+  budgetColorOptions,
+  closeBudgetsModal,
+  deleteBudgetItem,
+  openCreateBudgetModal,
+  openDeleteBudgetModal,
+  openEditBudgetModal,
+  setBudgetColor,
+  setBudgetMaximum,
+  setBudgetName,
+  submitBudgetItem,
+} from "@/lib/store/features/budgets/budgetsSlice";
 
 export default function BudgetsPage() {
-  const [budgets, setBudgets] = useState(initialBudgets);
-  const [modal, setModal] = useState<BudgetModalState>(null);
-  const [form, setForm] = useState<BudgetForm>(defaultForm);
+  const dispatch = useAppDispatch();
+  const budgets = useAppSelector((state) => state.budgets.items);
+  const modal = useAppSelector((state) => state.budgets.modal);
+  const form = useAppSelector((state) => state.budgets.form);
 
   const totalSpent = budgets.reduce((acc, curr) => acc + curr.value, 0);
   const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
-
-  const openCreateModal = () => {
-    setForm(defaultForm);
-    setModal({ type: "create" });
-  };
-
-  const openEditModal = (index: number) => {
-    const budget = budgets[index];
-    setForm({
-      name: budget.name,
-      maximum: String(budget.maximum),
-      color: budget.color,
-    });
-    setModal({ type: "edit", index });
-  };
-
-  const closeModal = () => {
-    setModal(null);
-    setForm(defaultForm);
-  };
-
-  const submitBudget = () => {
-    const maximum = Number(form.maximum);
-
-    if (!form.name.trim() || Number.isNaN(maximum) || maximum <= 0) {
-      return;
-    }
-
-    if (modal?.type === "edit") {
-      setBudgets((current) =>
-        current.map((budget, index) =>
-          index === modal.index
-            ? {
-                ...budget,
-                name: form.name.trim(),
-                maximum,
-                color: form.color,
-              }
-            : budget,
-        ),
-      );
-    } else {
-      setBudgets((current) => [
-        {
-          name: form.name.trim(),
-          value: 0,
-          maximum,
-          color: form.color,
-        },
-        ...current,
-      ]);
-    }
-
-    closeModal();
-  };
-
-  const deleteBudget = () => {
-    if (modal?.type !== "delete") {
-      return;
-    }
-
-    setBudgets((current) =>
-      current.filter((_, index) => index !== modal.index),
-    );
-    closeModal();
-  };
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Budgets</h1>
-        <Button onClick={openCreateModal} className="px-5">
+        <Button
+          onClick={() => dispatch(openCreateBudgetModal())}
+          className="px-5"
+        >
           + Add New Budget
         </Button>
       </div>
@@ -155,22 +46,20 @@ export default function BudgetsPage() {
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="w-full rounded-[20px] bg-white p-6 shadow-sm lg:sticky lg:top-6 lg:w-[40%] lg:self-start">
           <div className="relative mb-6 h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={budgets}
-                  innerRadius={80}
-                  outerRadius={110}
-                  paddingAngle={0}
-                  dataKey="value"
-                  stroke="transparent"
-                >
-                  {budgets.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
+            <PieChart width={320} height={256}>
+              <Pie
+                data={budgets}
+                innerRadius={80}
+                outerRadius={110}
+                paddingAngle={0}
+                dataKey="value"
+                stroke="transparent"
+              >
+                {budgets.map((entry, index) => (
+                  <Cell key={index} fill={entry.color} />
+                ))}
+              </Pie>
+            </PieChart>
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
               <p className="text-3xl font-bold text-gray-900">${totalSpent}</p>
               <p className="mt-1 text-sm text-gray-500">
@@ -234,7 +123,7 @@ export default function BudgetsPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => openEditModal(index)}
+                    onClick={() => dispatch(openEditBudgetModal(index))}
                     className="text-gray-400 transition-colors hover:text-gray-600"
                     aria-label={`Edit ${budget.name} budget`}
                   >
@@ -289,11 +178,11 @@ export default function BudgetsPage() {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="mt-1 flex items-center gap-3">
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
-                          <span className="text-xs font-bold text-gray-600">
-                            S
-                          </span>
-                        </div>
+                        <PersonAvatar
+                          name="Store / Service"
+                          size={24}
+                          className="h-6 w-6"
+                        />
                         <span className="text-xs font-bold text-gray-900">
                           Store / Service
                         </span>
@@ -317,7 +206,7 @@ export default function BudgetsPage() {
         open={Boolean(modal)}
         onOpenChange={(open) => {
           if (!open) {
-            closeModal();
+            dispatch(closeBudgetsModal());
           }
         }}
         title={
@@ -335,11 +224,14 @@ export default function BudgetsPage() {
         footer={
           modal?.type === "delete" ? (
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button variant="outline" onClick={closeModal}>
+              <Button
+                variant="outline"
+                onClick={() => dispatch(closeBudgetsModal())}
+              >
                 Cancel
               </Button>
               <Button
-                onClick={deleteBudget}
+                onClick={() => dispatch(deleteBudgetItem())}
                 className="bg-[var(--color-accent-red)] hover:bg-[#ad3d2f]"
               >
                 Delete Budget
@@ -349,11 +241,7 @@ export default function BudgetsPage() {
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               <button
                 type="button"
-                onClick={() => {
-                  if (modal?.type === "edit") {
-                    setModal({ type: "delete", index: modal.index });
-                  }
-                }}
+                onClick={() => dispatch(openDeleteBudgetModal())}
                 className={cn(
                   "text-left text-sm font-semibold text-[var(--color-accent-red)] transition-colors hover:text-[#ad3d2f]",
                   modal?.type === "edit" ? "block" : "hidden",
@@ -362,10 +250,13 @@ export default function BudgetsPage() {
                 Delete Budget
               </button>
               <div className="flex gap-3 sm:ml-auto">
-                <Button variant="outline" onClick={closeModal}>
+                <Button
+                  variant="outline"
+                  onClick={() => dispatch(closeBudgetsModal())}
+                >
                   Cancel
                 </Button>
-                <Button onClick={submitBudget}>
+                <Button onClick={() => dispatch(submitBudgetItem())}>
                   {modal?.type === "edit" ? "Save Changes" : "Add Budget"}
                 </Button>
               </div>
@@ -380,9 +271,7 @@ export default function BudgetsPage() {
             </label>
             <Input
               value={form.name}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, name: event.target.value }))
-              }
+              onChange={(event) => dispatch(setBudgetName(event.target.value))}
               placeholder="e.g. Dining Out"
             />
           </div>
@@ -394,10 +283,7 @@ export default function BudgetsPage() {
             <Input
               value={form.maximum}
               onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  maximum: event.target.value,
-                }))
+                dispatch(setBudgetMaximum(event.target.value))
               }
               inputMode="decimal"
               placeholder="0.00"
@@ -407,15 +293,13 @@ export default function BudgetsPage() {
           <div className="space-y-2">
             <label className="text-sm font-semibold text-gray-900">Theme</label>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {budgetColors.map((color) => {
+              {budgetColorOptions.map((color) => {
                 const isActive = form.color === color.value;
                 return (
                   <button
                     key={color.value}
                     type="button"
-                    onClick={() =>
-                      setForm((current) => ({ ...current, color: color.value }))
-                    }
+                    onClick={() => dispatch(setBudgetColor(color.value))}
                     className={cn(
                       "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
                       isActive

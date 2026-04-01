@@ -1,0 +1,62 @@
+Redux Setup Overview
+
+This project now keeps UI and feature state in Redux instead of local component state.
+
+Files and responsibilities
+
+1. `lib/store/store.ts`
+   - Creates the Redux store with `configureStore`.
+   - Registers the app reducers under `auth`, `budgets`, `pots`, and `ui`.
+   - Exports `AppStore`, `RootState`, and `AppDispatch` types for typed hooks and selectors.
+
+2. `lib/store/hooks.ts`
+   - Exports typed React-Redux hooks:
+   - `useAppDispatch` for dispatching actions.
+   - `useAppSelector` for reading state.
+   - `useAppStore` for accessing the store instance.
+
+3. `lib/store/features/auth/authSlice.ts`
+   - Stores authentication state.
+   - `login` marks the user as authenticated and saves the user object.
+   - `logout` clears authentication data.
+
+4. `lib/store/features/ui/uiSlice.ts`
+   - Stores shared UI state that used to live in components.
+   - `sidebarMinimized` controls the dashboard sidebar.
+   - `loginShowPassword` and `signupShowPassword` control password visibility on auth forms.
+   - `transactionsSearchTerm` and `recurringBillsSearchTerm` power the page filters.
+   - `resetUiState` restores the UI slice to defaults.
+
+5. `lib/store/features/budgets/budgetsSlice.ts`
+   - Stores the budgets list and the budgets modal/form state.
+   - `items` is the current list of budgets.
+   - `modal` tracks create, edit, and delete dialog state.
+   - `form` holds the active budget form values.
+   - Actions include opening modals, updating form fields, saving a budget, and deleting a budget.
+
+6. `lib/store/features/pots/potsSlice.ts`
+   - Stores the pots list and the pots modal/form state.
+   - `items` is the current list of savings pots.
+   - `modal` tracks create, edit, add-money, withdraw, menu, and delete dialog state.
+   - `form` holds the active pot form values.
+   - `amount` stores the money input for add/withdraw dialogs.
+   - Actions include opening modals, updating fields, saving pots, moving money, and deleting pots.
+
+7. `components/providers/StoreProvider.tsx`
+   - Wraps the app in the Redux `Provider`.
+   - Creates the store once and makes it available to the React tree.
+
+How the app uses Redux now
+
+- `app/(dashboard)/layout.tsx` reads `ui.sidebarMinimized` and dispatches `toggleSidebarMinimized`.
+- `app/(auth)/login/page.tsx` reads `ui.loginShowPassword`.
+- `app/(auth)/signup/page.tsx` reads `ui.signupShowPassword`.
+- `app/(dashboard)/transactions/page.tsx` reads `ui.transactionsSearchTerm`.
+- `app/(dashboard)/recurring-bills/page.tsx` reads `ui.recurringBillsSearchTerm`.
+- `app/(dashboard)/budgets/page.tsx` reads the budgets slice for list data, modal state, and form fields.
+- `app/(dashboard)/pots/page.tsx` reads the pots slice for list data, modal state, form fields, and money input.
+
+Notes
+
+- The charts are still rendered with Recharts, but their dimensions are now fixed so the build stays clean.
+- Local component state was removed from the interactive screens above; the only remaining mutable state lives in Redux or in non-state utilities.

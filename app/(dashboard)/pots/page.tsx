@@ -1,194 +1,35 @@
 "use client";
 
-import React, { useState } from "react";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/utils";
-
-type Pot = {
-  title: string;
-  saved: number;
-  target: number;
-  color: string;
-};
-
-type PotModalState =
-  | { type: "create" }
-  | { type: "edit"; index: number }
-  | { type: "add"; index: number }
-  | { type: "withdraw"; index: number }
-  | { type: "menu"; index: number }
-  | { type: "delete"; index: number }
-  | null;
-
-type PotForm = {
-  title: string;
-  target: string;
-  color: string;
-};
-
-const potColors = [
-  { name: "Green", value: "var(--color-accent-green)" },
-  { name: "Cyan", value: "var(--color-accent-cyan)" },
-  { name: "Yellow", value: "var(--color-accent-yellow)" },
-  { name: "Navy", value: "var(--color-accent-navy)" },
-  { name: "Purple", value: "var(--color-accent-purple)" },
-  { name: "Red", value: "var(--color-accent-red)" },
-];
-
-const initialPots: Pot[] = [
-  {
-    title: "Savings",
-    saved: 159,
-    target: 2000,
-    color: "var(--color-accent-green)",
-  },
-  {
-    title: "Concert Ticket",
-    saved: 110,
-    target: 150,
-    color: "var(--color-accent-navy)",
-  },
-  {
-    title: "Gift",
-    saved: 40,
-    target: 60,
-    color: "var(--color-accent-cyan)",
-  },
-  {
-    title: "New Laptop",
-    saved: 10,
-    target: 1000,
-    color: "var(--color-accent-yellow)",
-  },
-  {
-    title: "Holiday",
-    saved: 531,
-    target: 1440,
-    color: "var(--color-accent-purple)",
-  },
-];
-
-const defaultPotForm: PotForm = {
-  title: "",
-  target: "",
-  color: "var(--color-accent-green)",
-};
+import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
+import {
+  closePotsModal,
+  deletePotItem,
+  openAddMoneyModal,
+  openCreatePotModal,
+  openDeletePotModal,
+  openEditPotModal,
+  openPotMenuModal,
+  openWithdrawMoneyModal,
+  potColorOptions,
+  setPotAmount,
+  setPotColor,
+  setPotTarget,
+  setPotTitle,
+  submitPotItem,
+  submitPotMoney,
+} from "@/lib/store/features/pots/potsSlice";
 
 export default function PotsPage() {
-  const [pots, setPots] = useState(initialPots);
-  const [modal, setModal] = useState<PotModalState>(null);
-  const [potForm, setPotForm] = useState<PotForm>(defaultPotForm);
-  const [amount, setAmount] = useState("");
-
-  const openCreateModal = () => {
-    setPotForm(defaultPotForm);
-    setModal({ type: "create" });
-  };
-
-  const openEditModal = (index: number) => {
-    const pot = pots[index];
-    setPotForm({
-      title: pot.title,
-      target: String(pot.target),
-      color: pot.color,
-    });
-    setModal({ type: "edit", index });
-  };
-
-  const openMoneyModal = (type: "add" | "withdraw", index: number) => {
-    setAmount("");
-    setModal({ type, index });
-  };
-
-  const openMenuModal = (index: number) => {
-    setModal({ type: "menu", index });
-  };
-
-  const closeModal = () => {
-    setModal(null);
-    setPotForm(defaultPotForm);
-    setAmount("");
-  };
-
-  const submitPot = () => {
-    const target = Number(potForm.target);
-
-    if (!potForm.title.trim() || Number.isNaN(target) || target <= 0) {
-      return;
-    }
-
-    if (modal?.type === "edit") {
-      setPots((current) =>
-        current.map((pot, index) =>
-          index === modal.index
-            ? {
-                ...pot,
-                title: potForm.title.trim(),
-                target,
-                color: potForm.color,
-              }
-            : pot,
-        ),
-      );
-    } else {
-      setPots((current) => [
-        {
-          title: potForm.title.trim(),
-          saved: 0,
-          target,
-          color: potForm.color,
-        },
-        ...current,
-      ]);
-    }
-
-    closeModal();
-  };
-
-  const submitMoney = () => {
-    const parsedAmount = Number(amount);
-    const activeIndex =
-      modal?.type === "add" || modal?.type === "withdraw" ? modal.index : null;
-
-    if (
-      Number.isNaN(parsedAmount) ||
-      parsedAmount <= 0 ||
-      activeIndex === null ||
-      !modal
-    ) {
-      return;
-    }
-
-    setPots((current) =>
-      current.map((pot, index) => {
-        if (index !== activeIndex) {
-          return pot;
-        }
-
-        return {
-          ...pot,
-          saved:
-            modal.type === "add"
-              ? pot.saved + parsedAmount
-              : Math.max(pot.saved - parsedAmount, 0),
-        };
-      }),
-    );
-
-    closeModal();
-  };
-
-  const deletePot = () => {
-    if (modal?.type !== "delete") {
-      return;
-    }
-
-    setPots((current) => current.filter((_, index) => index !== modal.index));
-    closeModal();
-  };
+  const dispatch = useAppDispatch();
+  const pots = useAppSelector((state) => state.pots.items);
+  const modal = useAppSelector((state) => state.pots.modal);
+  const potForm = useAppSelector((state) => state.pots.form);
+  const amount = useAppSelector((state) => state.pots.amount);
 
   const modalPot =
     modal && modal.type !== "create" && modal.type !== "delete"
@@ -198,11 +39,11 @@ export default function PotsPage() {
   const footer =
     modal?.type === "delete" ? (
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={closeModal}>
+        <Button variant="outline" onClick={() => dispatch(closePotsModal())}>
           Cancel
         </Button>
         <Button
-          onClick={deletePot}
+          onClick={() => dispatch(deletePotItem())}
           className="bg-[var(--color-accent-red)] hover:bg-[#ad3d2f]"
         >
           Delete Pot
@@ -210,12 +51,12 @@ export default function PotsPage() {
       </div>
     ) : modal?.type === "menu" ? (
       <div className="flex flex-col gap-3">
-        <Button variant="outline" onClick={() => openEditModal(modal.index)}>
+        <Button variant="outline" onClick={() => dispatch(openEditPotModal(modal.index))}>
           Edit Pot
         </Button>
         <Button
           variant="outline"
-          onClick={() => setModal({ type: "delete", index: modal.index })}
+          onClick={() => dispatch(openDeletePotModal())}
           className="border-[rgba(201,71,54,0.24)] text-[var(--color-accent-red)] hover:bg-[rgba(201,71,54,0.08)]"
         >
           Delete Pot
@@ -223,14 +64,14 @@ export default function PotsPage() {
       </div>
     ) : modal ? (
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={closeModal}>
+        <Button variant="outline" onClick={() => dispatch(closePotsModal())}>
           Cancel
         </Button>
         <Button
           onClick={
             modal.type === "create" || modal.type === "edit"
-              ? submitPot
-              : submitMoney
+              ? () => dispatch(submitPotItem())
+              : () => dispatch(submitPotMoney())
           }
         >
           {modal.type === "create"
@@ -248,7 +89,7 @@ export default function PotsPage() {
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Pots</h1>
-        <Button onClick={openCreateModal} className="px-5">
+        <Button onClick={() => dispatch(openCreatePotModal())} className="px-5">
           + Add New Pot
         </Button>
       </div>
@@ -276,7 +117,7 @@ export default function PotsPage() {
                   type="button"
                   className="text-gray-400 transition-colors hover:text-gray-600"
                   aria-label={`View actions for ${pot.title}`}
-                  onClick={() => openMenuModal(index)}
+                  onClick={() => dispatch(openPotMenuModal(index))}
                 >
                   <MoreHorizontal size={20} />
                 </button>
@@ -313,14 +154,14 @@ export default function PotsPage() {
               <div className="flex gap-4">
                 <button
                   type="button"
-                  onClick={() => openMoneyModal("add", index)}
+                  onClick={() => dispatch(openAddMoneyModal(index))}
                   className="flex-1 rounded-[14px] bg-[var(--color-beige-bg)] py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
                 >
                   + Add Money
                 </button>
                 <button
                   type="button"
-                  onClick={() => openMoneyModal("withdraw", index)}
+                  onClick={() => dispatch(openWithdrawMoneyModal(index))}
                   className="flex-1 rounded-[14px] bg-[var(--color-beige-bg)] py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
                 >
                   Withdraw
@@ -335,7 +176,7 @@ export default function PotsPage() {
         open={Boolean(modal)}
         onOpenChange={(open) => {
           if (!open) {
-            closeModal();
+            dispatch(closePotsModal());
           }
         }}
         title={
@@ -374,12 +215,7 @@ export default function PotsPage() {
               </label>
               <Input
                 value={potForm.title}
-                onChange={(event) =>
-                  setPotForm((current) => ({
-                    ...current,
-                    title: event.target.value,
-                  }))
-                }
+                onChange={(event) => dispatch(setPotTitle(event.target.value))}
                 placeholder="e.g. Vacation"
               />
             </div>
@@ -390,12 +226,7 @@ export default function PotsPage() {
               </label>
               <Input
                 value={potForm.target}
-                onChange={(event) =>
-                  setPotForm((current) => ({
-                    ...current,
-                    target: event.target.value,
-                  }))
-                }
+                onChange={(event) => dispatch(setPotTarget(event.target.value))}
                 inputMode="decimal"
                 placeholder="0.00"
               />
@@ -406,18 +237,13 @@ export default function PotsPage() {
                 Theme
               </label>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {potColors.map((color) => {
+                {potColorOptions.map((color) => {
                   const isActive = potForm.color === color.value;
                   return (
                     <button
                       key={color.value}
                       type="button"
-                      onClick={() =>
-                        setPotForm((current) => ({
-                          ...current,
-                          color: color.value,
-                        }))
-                      }
+                      onClick={() => dispatch(setPotColor(color.value))}
                       className={cn(
                         "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
                         isActive
@@ -493,7 +319,7 @@ export default function PotsPage() {
               </label>
               <Input
                 value={amount}
-                onChange={(event) => setAmount(event.target.value)}
+                onChange={(event) => dispatch(setPotAmount(event.target.value))}
                 inputMode="decimal"
                 placeholder="0.00"
               />
