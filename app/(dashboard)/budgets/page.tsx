@@ -10,10 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
-import { useLoading } from "@/lib/hooks/use-loading";
+import { formatCurrency } from "@/lib/utils";
 import {
   closeBudgetsModal,
   deleteBudgetItem,
@@ -28,7 +27,6 @@ import {
 import { budgetColorOptions } from "@/lib/constant";
 
 export default function BudgetsPage() {
-  const isLoading = useLoading();
   const dispatch = useAppDispatch();
   const budgets = useAppSelector((state) => state.budgets.items);
   const modal = useAppSelector((state) => state.budgets.modal);
@@ -66,57 +64,6 @@ export default function BudgetsPage() {
     toast.success("Budget deleted.");
   };
 
-  if (isLoading) {
-    return (
-      <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
-        <div className="mb-8 flex items-center justify-between">
-          <Skeleton className="h-10 w-32" />
-          <Skeleton className="h-10 w-44 rounded-lg" />
-        </div>
-
-        <div className="flex flex-col gap-6 lg:flex-row">
-          <div className="w-full rounded-[20px] bg-white p-6 shadow-sm lg:w-[40%]">
-            <div className="mb-6 flex justify-center">
-              <Skeleton className="h-64 w-64 rounded-full" />
-            </div>
-            <Skeleton className="mb-4 h-7 w-40" />
-            <div className="space-y-4">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="flex items-center justify-between py-2">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="h-5 w-1 rounded-full" />
-                    <Skeleton className="h-4 w-24" />
-                  </div>
-                  <Skeleton className="h-4 w-32" />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="w-full space-y-6 lg:w-[60%]">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="rounded-[20px] bg-white p-6 shadow-sm">
-                <div className="mb-6 flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <Skeleton className="h-4 w-4 rounded-full" />
-                    <Skeleton className="h-6 w-32" />
-                  </div>
-                  <Skeleton className="h-5 w-5" />
-                </div>
-                <Skeleton className="mb-2 h-4 w-40" />
-                <Skeleton className="mb-4 h-8 w-full rounded-[14px]" />
-                <div className="grid grid-cols-2 gap-4">
-                  <Skeleton className="h-10 w-full" />
-                  <Skeleton className="h-10 w-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
@@ -146,9 +93,11 @@ export default function BudgetsPage() {
               </Pie>
             </PieChart>
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center flex-col gap-0.5">
-              <p className="text-3xl font-bold text-gray-900">${totalSpent}</p>
+              <p className="text-3xl font-bold text-gray-900">
+                {formatCurrency(totalSpent)}
+              </p>
               <p className="mt-1 text-sm text-gray-500">
-                of ${totalLimit} limit
+                of {formatCurrency(totalLimit)} limit
               </p>
             </div>
           </div>
@@ -173,10 +122,10 @@ export default function BudgetsPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-gray-900">
-                    ${budget.value}
+                    {formatCurrency(budget.value)}
                   </span>
                   <span className="text-xs text-gray-400">
-                    of ${budget.maximum}
+                    of {formatCurrency(budget.maximum)}
                   </span>
                 </div>
               </div>
@@ -217,7 +166,7 @@ export default function BudgetsPage() {
                 </div>
 
                 <p className="mb-1 text-sm font-medium text-gray-500">
-                  Maximum of ${budget.maximum}
+                  Maximum of {formatCurrency(budget.maximum)}
                 </p>
                 <div className="mb-4 flex h-8 w-full items-center overflow-hidden rounded-[14px] border-(--color-beige-bg) p-1">
                   <div
@@ -238,7 +187,7 @@ export default function BudgetsPage() {
                       Spent
                     </p>
                     <p className="text-sm font-bold text-gray-900">
-                      ${budget.value}
+                      {formatCurrency(budget.value)}
                     </p>
                   </div>
                   <div className="border-l-4 border-(--color-beige-bg) pl-3">
@@ -246,7 +195,7 @@ export default function BudgetsPage() {
                       Remaining
                     </p>
                     <p className="text-sm font-bold text-gray-900">
-                      ${budget.maximum - budget.value}
+                      {formatCurrency(budget.maximum - budget.value)}
                     </p>
                   </div>
                 </div>
@@ -274,7 +223,7 @@ export default function BudgetsPage() {
                       </div>
                       <div className="mt-1 text-right">
                         <p className="text-xs font-bold text-gray-900">
-                          -$15.00
+                          {formatCurrency(-15)}
                         </p>
                         <p className="text-[10px] text-gray-500">12 Aug 2024</p>
                       </div>
