@@ -1,12 +1,5 @@
+import { UiState } from "@/types";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
-type UiState = {
-  sidebarMinimized: boolean;
-  loginShowPassword: boolean;
-  signupShowPassword: boolean;
-  transactionsSearchTerm: string;
-  recurringBillsSearchTerm: string;
-};
 
 const initialState: UiState = {
   sidebarMinimized: false,

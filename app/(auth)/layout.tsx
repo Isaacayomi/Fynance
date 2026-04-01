@@ -1,14 +1,10 @@
 import type { ReactNode } from "react";
 
-export default function AuthLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-[var(--color-beige-bg)]">
+    <div className="flex min-h-screen bg-(--color-beige-bg)">
       <div className="hidden lg:flex lg:w-1/2 p-6 flex-col">
-        <div className="bg-[var(--color-primary-dark)] text-white flex-1 rounded-2xl flex flex-col p-10 relative overflow-hidden">
+        <div className="bg-(--color-primary-dark) text-white flex-1 rounded-2xl flex flex-col p-10 relative overflow-hidden">
           <div className="text-3xl font-bold z-10">finance</div>
 
           <div className="flex-1 flex items-center justify-center z-10">

@@ -2,49 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { ChevronLeft, ChevronRight } from "@/components/icons";
-import {
-  BudgetsNavIcon,
-  HomeNavIcon,
-  PotsNavIcon,
-  RecurringBillsNavIcon,
-  TransactionsNavIcon,
-} from "@/components/navigation/nav-icons";
+
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { toggleSidebarMinimized } from "@/lib/store/features/ui/uiSlice";
 import { cn } from "@/lib/utils";
+import { navItems } from "@/lib/constant";
 
-type NavItem = {
-  name: string;
-  href: string;
-  Icon: ComponentType<{ className?: string }>;
-};
-
-const navItems = [
-  { name: "Overview", href: "/", Icon: HomeNavIcon },
-  { name: "Transactions", href: "/transactions", Icon: TransactionsNavIcon },
-  { name: "Budgets", href: "/budgets", Icon: BudgetsNavIcon },
-  { name: "Pots", href: "/pots", Icon: PotsNavIcon },
-  {
-    name: "Recurring Bills",
-    href: "/recurring-bills",
-    Icon: RecurringBillsNavIcon,
-  },
-] satisfies ReadonlyArray<NavItem>;
-
-export default function DashboardLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const dispatch = useAppDispatch();
   const isMinimized = useAppSelector((state) => state.ui.sidebarMinimized);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[var(--color-beige-bg)]">
+    <div className="flex h-screen overflow-hidden bg-(--color-beige-bg)">
       <aside
         className={cn(
           "hidden flex-col rounded-br-2xl bg-[var(--color-primary-dark)] text-gray-300 transition-all duration-300 md:flex",
@@ -66,24 +39,22 @@ export default function DashboardLayout({
                 className={cn(
                   "relative flex items-center rounded-xl px-4 py-4 font-semibold transition-all",
                   isActive
-                    ? "bg-[var(--color-beige-bg)] text-[var(--color-primary-dark)]"
+                    ? "bg-(--color-beige-bg) text-(--color-primary-dark)"
                     : "hover:bg-white/10 hover:text-white",
                 )}
                 aria-current={isActive ? "page" : undefined}
               >
                 <item.Icon
                   className={cn(
-                    "h-5 w-5 flex-shrink-0 transition-colors",
-                    isActive
-                      ? "text-[var(--color-accent-green)]"
-                      : "text-[#b3b3b3]",
+                    "h-5 w-5 shrink-0 transition-colors",
+                    isActive ? "text-(--color-accent-green)" : "text-[#b3b3b3]",
                   )}
                 />
                 {!isMinimized ? (
                   <span className="ml-4 truncate">{item.name}</span>
                 ) : null}
                 {isActive && !isMinimized ? (
-                  <div className="absolute left-0 top-1/2 h-10 w-1 -translate-y-1/2 rounded-r-full bg-[var(--color-accent-green)]" />
+                  <div className="absolute left-0 top-1/2 h-10 w-1 -translate-y-1/2 rounded-r-full bg-(--color-accent-green)" />
                 ) : null}
               </Link>
             );
@@ -115,7 +86,7 @@ export default function DashboardLayout({
         </div>
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-[var(--color-primary-dark)] px-2 pt-2 md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 rounded-t-2xl bg-(--color-primary-dark) px-2 pt-2 md:hidden">
         <div className="flex items-stretch justify-between">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
@@ -127,7 +98,7 @@ export default function DashboardLayout({
                 className={cn(
                   "relative flex min-w-0 flex-1 flex-col items-center rounded-t-lg px-1 pb-3 pt-2 transition-all",
                   isActive
-                    ? "border-b-4 border-[var(--color-accent-green)] bg-[var(--color-beige-bg)] text-[var(--color-primary-dark)]"
+                    ? "border-b-4 border-[var(--color-accent-green)] bg-[var(--color-beige-bg)] text-(--color-primary-dark)"
                     : "text-[#b3b3b3] hover:text-white",
                 )}
                 aria-current={isActive ? "page" : undefined}

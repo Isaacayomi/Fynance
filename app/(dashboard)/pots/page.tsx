@@ -15,7 +15,6 @@ import {
   openEditPotModal,
   openPotMenuModal,
   openWithdrawMoneyModal,
-  potColorOptions,
   setPotAmount,
   setPotColor,
   setPotTarget,
@@ -23,6 +22,7 @@ import {
   submitPotItem,
   submitPotMoney,
 } from "@/lib/store/features/pots/potsSlice";
+import { potColorOptions } from "@/lib/constant";
 
 export default function PotsPage() {
   const dispatch = useAppDispatch();
@@ -44,20 +44,23 @@ export default function PotsPage() {
         </Button>
         <Button
           onClick={() => dispatch(deletePotItem())}
-          className="bg-[var(--color-accent-red)] hover:bg-[#ad3d2f]"
+          className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
         >
           Delete Pot
         </Button>
       </div>
     ) : modal?.type === "menu" ? (
       <div className="flex flex-col gap-3">
-        <Button variant="outline" onClick={() => dispatch(openEditPotModal(modal.index))}>
+        <Button
+          variant="outline"
+          onClick={() => dispatch(openEditPotModal(modal.index))}
+        >
           Edit Pot
         </Button>
         <Button
           variant="outline"
           onClick={() => dispatch(openDeletePotModal())}
-          className="border-[rgba(201,71,54,0.24)] text-[var(--color-accent-red)] hover:bg-[rgba(201,71,54,0.08)]"
+          className="border-[rgba(201,71,54,0.24)] bg-(--color-accent-red) hover:bg-[rgba(201,71,54,0.08)]"
         >
           Delete Pot
         </Button>
@@ -132,7 +135,7 @@ export default function PotsPage() {
                 </p>
               </div>
 
-              <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-[var(--color-beige-bg)]">
+              <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-(--color-beige-bg)">
                 <div
                   className="h-full rounded-full transition-all duration-500 ease-in-out"
                   style={{
@@ -155,14 +158,14 @@ export default function PotsPage() {
                 <button
                   type="button"
                   onClick={() => dispatch(openAddMoneyModal(index))}
-                  className="flex-1 rounded-[14px] bg-[var(--color-beige-bg)] py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
+                  className="flex-1 rounded-[14px] bg-(--color-beige-bg)py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
                 >
                   + Add Money
                 </button>
                 <button
                   type="button"
                   onClick={() => dispatch(openWithdrawMoneyModal(index))}
-                  className="flex-1 rounded-[14px] bg-[var(--color-beige-bg)] py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
+                  className="flex-1 rounded-[14px] bg-(--color-beige-bg) py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
                 >
                   Withdraw
                 </button>
@@ -247,7 +250,7 @@ export default function PotsPage() {
                       className={cn(
                         "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
                         isActive
-                          ? "border-[var(--color-accent-green)] bg-[rgba(39,124,120,0.08)]"
+                          ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
                           : "border-gray-200 hover:border-gray-300",
                       )}
                     >
@@ -266,7 +269,7 @@ export default function PotsPage() {
           </div>
         ) : modal?.type === "menu" && modalPot ? (
           <div className="space-y-5">
-            <div className="rounded-[18px] bg-[var(--color-beige-bg)] p-4">
+            <div className="rounded-[18px] bg-(--color-beige-bg) p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
                 Pot
               </p>
@@ -292,7 +295,7 @@ export default function PotsPage() {
         ) : modal?.type === "add" || modal?.type === "withdraw" ? (
           <div className="space-y-5">
             {modalPot ? (
-              <div className="rounded-[18px] bg-[var(--color-beige-bg)] p-4">
+              <div className="rounded-[18px] bg-(--color-beige-bg) p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
                   Pot
                 </p>

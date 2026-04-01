@@ -12,98 +12,7 @@ import {
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { setTransactionsSearchTerm } from "@/lib/store/features/ui/uiSlice";
-
-type Transaction = {
-  id: number;
-  name: string;
-  category: string;
-  date: string;
-  amount: string;
-  isPositive: boolean;
-};
-
-const transactions: ReadonlyArray<Transaction> = [
-  {
-    id: 1,
-    name: "Emma Richardson",
-    category: "General",
-    date: "19 Aug 2024",
-    amount: "+ $75.50",
-    isPositive: true,
-  },
-  {
-    id: 2,
-    name: "Savory Bites Bistro",
-    category: "Dining Out",
-    date: "19 Aug 2024",
-    amount: "- $55.50",
-    isPositive: false,
-  },
-  {
-    id: 3,
-    name: "Daniel Carter",
-    category: "General",
-    date: "18 Aug 2024",
-    amount: "- $42.30",
-    isPositive: false,
-  },
-  {
-    id: 4,
-    name: "Sun Park",
-    category: "General",
-    date: "17 Aug 2024",
-    amount: "+ $120.00",
-    isPositive: true,
-  },
-  {
-    id: 5,
-    name: "Urban Services Hub",
-    category: "General",
-    date: "17 Aug 2024",
-    amount: "- $65.00",
-    isPositive: false,
-  },
-  {
-    id: 6,
-    name: "Liam Hughes",
-    category: "Groceries",
-    date: "15 Aug 2024",
-    amount: "+ $65.00",
-    isPositive: true,
-  },
-  {
-    id: 7,
-    name: "Lily Ramiraz",
-    category: "General",
-    date: "14 Aug 2024",
-    amount: "+ $50.00",
-    isPositive: true,
-  },
-  {
-    id: 8,
-    name: "Ethan Clark",
-    category: "Dining Out",
-    date: "13 Aug 2024",
-    amount: "- $32.50",
-    isPositive: false,
-  },
-  {
-    id: 9,
-    name: "James Thompson",
-    category: "Entertainment",
-    date: "11 Aug 2024",
-    amount: "- $5.00",
-    isPositive: false,
-  },
-  {
-    id: 10,
-    name: "Pixel Playground",
-    category: "Entertainment",
-    date: "11 Aug 2024",
-    amount: "- $10.00",
-    isPositive: false,
-  },
-];
+import { transactions } from "@/lib/constant";
 
 export default function TransactionsPage() {
   const dispatch = useAppDispatch();
@@ -133,7 +42,7 @@ export default function TransactionsPage() {
             <input
               type="text"
               placeholder="Search transaction"
-              className="w-full rounded-lg border border-gray-200 py-2 pl-10 pr-4 text-sm focus:border-[var(--color-primary-dark)] focus:outline-none focus:ring-1 focus:ring-[var(--color-primary-dark)]"
+              className="w-full rounded-lg border border-gray-200 py-2 pl-10 pr-4 text-sm focus:border-(--color-primary-dark) focus:outline-none focus:ring-1 focus:ring-(--color-primary-dark)"
               value={searchTerm}
               onChange={(event) =>
                 dispatch(setTransactionsSearchTerm(event.target.value))
@@ -186,9 +95,9 @@ export default function TransactionsPage() {
               </tr>
             </thead>
             <tbody>
-              {filteredTransactions.map((transaction) => (
+              {filteredTransactions.map((transaction, index) => (
                 <tr
-                  key={transaction.id}
+                  key={index}
                   className="border-b border-gray-100 last:border-b-0"
                 >
                   <td className="py-4">
@@ -196,7 +105,7 @@ export default function TransactionsPage() {
                       <PersonAvatar
                         name={transaction.name}
                         size={40}
-                        className="h-10 w-10 flex-shrink-0"
+                        className="h-10 w-10 shrink-0"
                       />
                       <span className="text-sm font-bold text-gray-900">
                         {transaction.name}
@@ -215,7 +124,7 @@ export default function TransactionsPage() {
                   </td>
                   <td className="py-4 text-right">
                     <span
-                      className={`text-sm font-bold ${transaction.isPositive ? "text-[var(--color-accent-green)]" : "text-gray-900"}`}
+                      className={`text-sm font-bold ${transaction.isPositive ? "text-(--color-accent-green)" : "text-gray-900"}`}
                     >
                       {transaction.amount}
                     </span>
@@ -239,7 +148,7 @@ export default function TransactionsPage() {
           <div className="hidden gap-2 sm:flex">
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-primary-dark)] text-sm font-bold text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-lg bg-(--color-primary-dark) text-sm font-bold text-white"
             >
               1
             </button>

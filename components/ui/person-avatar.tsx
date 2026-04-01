@@ -2,13 +2,7 @@ import Image from "next/image";
 
 import { getPersonImageSrc } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
-
-type PersonAvatarProps = {
-  name: string;
-  size?: number;
-  className?: string;
-  priority?: boolean;
-};
+import { PersonAvatarProps } from "@/types";
 
 export function PersonAvatar({
   name,

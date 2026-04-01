@@ -6,77 +6,13 @@ import { Check, ChevronDown, Search } from "@/components/icons";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { setRecurringBillsSearchTerm } from "@/lib/store/features/ui/uiSlice";
-
-type Bill = {
-  id: number;
-  name: string;
-  date: string;
-  amount: number;
-  status: "paid" | "due-soon" | "upcoming";
-};
-
-const bills: ReadonlyArray<Bill> = [
-  {
-    id: 1,
-    name: "Spark Electric Solutions",
-    date: "Monthly - 2nd",
-    amount: 59.98,
-    status: "paid",
-  },
-  {
-    id: 2,
-    name: "Alpha Analytics",
-    date: "Monthly - 5th",
-    amount: 39.99,
-    status: "paid",
-  },
-  {
-    id: 3,
-    name: "Nimbus Data Storage",
-    date: "Monthly - 7th",
-    amount: 9.99,
-    status: "due-soon",
-  },
-  {
-    id: 4,
-    name: "Elevate Education",
-    date: "Monthly - 14th",
-    amount: 49.99,
-    status: "upcoming",
-  },
-  {
-    id: 5,
-    name: "Nova Streaming",
-    date: "Monthly - 16th",
-    amount: 14.99,
-    status: "upcoming",
-  },
-  {
-    id: 6,
-    name: "Aqua Tech",
-    date: "Monthly - 21st",
-    amount: 24.99,
-    status: "upcoming",
-  },
-  {
-    id: 7,
-    name: "Health Plus",
-    date: "Yearly - 23rd",
-    amount: 15,
-    status: "upcoming",
-  },
-  {
-    id: 8,
-    name: "Smart Home Solutions",
-    date: "Monthly - 28th",
-    amount: 30.02,
-    status: "upcoming",
-  },
-];
+import { bills } from "@/lib/constant";
 
 export default function RecurringBillsPage() {
   const dispatch = useAppDispatch();
-  const searchTerm = useAppSelector((state) => state.ui.recurringBillsSearchTerm);
+  const searchTerm = useAppSelector(
+    (state) => state.ui.recurringBillsSearchTerm,
+  );
 
   const filteredBills = useMemo(
     () =>
@@ -101,13 +37,11 @@ export default function RecurringBillsPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-20 md:pb-6">
-      <h1 className="mb-8 text-3xl font-bold text-gray-900">
-        Recurring Bills
-      </h1>
+      <h1 className="mb-8 text-3xl font-bold text-gray-900">Recurring Bills</h1>
 
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="w-full space-y-6 lg:w-1/3">
-          <div className="flex items-center gap-4 rounded-xl bg-[var(--color-primary-dark)] p-6 text-white shadow-sm">
+          <div className="flex items-center gap-4 rounded-xl bg-(--color-primary-dark) p-6 text-white shadow-sm">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10">
               <svg
                 width="24"
@@ -153,10 +87,10 @@ export default function RecurringBillsPage() {
                 </span>
               </div>
               <div className="flex justify-between border-b border-gray-100 py-1 last:border-0">
-                <span className="text-sm font-medium text-[var(--color-accent-red)]">
+                <span className="text-sm font-medium text-(--color-accent-red)">
                   Due Soon
                 </span>
-                <span className="text-sm font-bold text-[var(--color-accent-red)]">
+                <span className="text-sm font-bold text-(--color-accent-red)">
                   ${totalDueSoon.toFixed(2)}
                 </span>
               </div>
@@ -173,7 +107,7 @@ export default function RecurringBillsPage() {
               <input
                 type="text"
                 placeholder="Search bills"
-                className="w-full rounded-lg border border-gray-200 py-2 pl-10 pr-4 text-sm focus:border-[var(--color-primary-dark)] focus:outline-none focus:ring-1 focus:ring-[var(--color-primary-dark)]"
+                className="w-full rounded-lg border border-gray-200 py-2 pl-10 pr-4 text-sm focus:border-(--color-primary-dark) focus:outline-none focus:ring-1 focus:ring-(--color-primary-dark)"
                 value={searchTerm}
                 onChange={(event) =>
                   dispatch(setRecurringBillsSearchTerm(event.target.value))
@@ -211,13 +145,16 @@ export default function RecurringBillsPage() {
               </thead>
               <tbody>
                 {filteredBills.map((bill) => (
-                  <tr key={bill.id} className="border-b border-gray-100 last:border-b-0">
+                  <tr
+                    key={bill.id}
+                    className="border-b border-gray-100 last:border-b-0"
+                  >
                     <td className="py-4">
                       <div className="flex items-center gap-3">
                         <PersonAvatar
                           name={bill.name}
                           size={40}
-                          className="h-10 w-10 flex-shrink-0"
+                          className="h-10 w-10 shrink-0"
                         />
                         <span className="text-sm font-bold text-gray-900">
                           {bill.name}
@@ -227,7 +164,7 @@ export default function RecurringBillsPage() {
                     <td className="py-4">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`text-sm ${bill.status === "paid" ? "text-[var(--color-accent-green)]" : bill.status === "due-soon" ? "text-[var(--color-accent-red)]" : "text-gray-900"}`}
+                          className={`text-sm ${bill.status === "paid" ? "text-(--color-accent-green)" : bill.status === "due-soon" ? "text-[var(--color-accent-red)]" : "text-gray-900"}`}
                         >
                           {bill.status === "paid" ? (
                             <Check size={16} className="mr-1 inline" />
