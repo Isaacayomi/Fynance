@@ -1,8 +1,10 @@
 "use client";
 
-import { Cell, Pie, PieChart, Sector, Tooltip } from "recharts";
+import { Pie, PieChart, Tooltip } from "recharts";
 
 import { MoreHorizontal } from "@/components/icons";
+import { PieShape } from "@/components/charts/pie-shape";
+import { PieTooltip } from "@/components/charts/pie-tooltip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
@@ -20,7 +22,6 @@ import {
   setBudgetName,
   submitBudgetItem,
 } from "@/lib/store/features/budgets/budgetsSlice";
-import { ActiveShapeProps } from "@/types";
 import { budgetColorOptions } from "@/lib/constant";
 
 export default function BudgetsPage() {
@@ -29,12 +30,13 @@ export default function BudgetsPage() {
   const modal = useAppSelector((state) => state.budgets.modal);
   const form = useAppSelector((state) => state.budgets.form);
 
+  const pieData = budgets.map((entry) => ({
+    ...entry,
+    fill: entry.color,
+  }));
+
   const totalSpent = budgets.reduce((acc, curr) => acc + curr.value, 0);
   const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
-
-  const renderActiveShape = (props: ActiveShapeProps) => (
-    <Sector {...props} stroke="none" />
-  );
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
@@ -52,44 +54,16 @@ export default function BudgetsPage() {
         <div className="w-full rounded-[20px] bg-white p-6 shadow-sm lg:sticky lg:top-6 lg:w-[40%] lg:self-start">
           <div className="relative mb-6 flex h-64 items-center justify-center">
             <PieChart width={256} height={256}>
-              <Tooltip
-                content={({ active, payload }) => {
-                  const item = payload?.[0]?.payload as
-                    | {
-                        name?: string;
-                        value?: number;
-                      }
-                    | undefined;
-
-                  if (!active || !item) {
-                    return null;
-                  }
-
-                  return (
-                    <div className="rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-lg">
-                      <p className="text-xs font-medium text-gray-500">
-                        {item.name}
-                      </p>
-                      <p className="text-sm font-bold text-gray-900">
-                        ${item.value}
-                      </p>
-                    </div>
-                  );
-                }}
-                cursor={false}
-              />
+              <Tooltip content={<PieTooltip />} cursor={false} />
               <Pie
-                data={budgets}
+                data={pieData}
+                nameKey="name"
                 innerRadius={80}
                 outerRadius={110}
                 paddingAngle={0}
                 dataKey="value"
-                stroke="transparent"
-                activeShape={renderActiveShape}
+                shape={PieShape}
               >
-                {budgets.map((entry, index) => (
-                  <Cell key={index} fill={entry.color} />
-                ))}
               </Pie>
             </PieChart>
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center flex-col gap-0.5">
