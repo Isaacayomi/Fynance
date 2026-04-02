@@ -9,12 +9,72 @@ import type {
   Bill,
   Budget,
   BudgetForm,
+<<<<<<< HEAD
+=======
+  ChartDatum,
+>>>>>>> b2992dd8b315afbbd4b2dbb0fe3fdca50da8586b
   NavItem,
   Pot,
   PotForm,
   Transaction,
 } from "@/types";
 
+<<<<<<< HEAD
+=======
+export const chartData: ReadonlyArray<ChartDatum> = [
+  { name: "Entertainment", value: 50, color: "var(--color-accent-navy)" },
+  { name: "Bills", value: 250, color: "var(--color-accent-cyan)" },
+  { name: "Dining Out", value: 75, color: "var(--color-accent-yellow)" },
+  { name: "Personal Care", value: 25, color: "var(--color-accent-purple)" },
+];
+
+export const openingBalance = 5000;
+
+// Keep transaction amounts numeric so the UI can format them consistently.
+export const initialTransactions: ReadonlyArray<Transaction> = [
+  {
+    id: "seed-1",
+    name: "Emma Richardson",
+    category: "General",
+    date: "19 Aug 2024",
+    amount: 75.5,
+    isPositive: true,
+  },
+  {
+    id: "seed-2",
+    name: "Savory Bites Bistro",
+    category: "Dining Out",
+    date: "19 Aug 2024",
+    amount: 55.5,
+    isPositive: false,
+  },
+  {
+    id: "seed-3",
+    name: "Daniel Carter",
+    category: "General",
+    date: "18 Aug 2024",
+    amount: 42.3,
+    isPositive: false,
+  },
+  {
+    id: "seed-4",
+    name: "Sun Park",
+    category: "General",
+    date: "17 Aug 2024",
+    amount: 120,
+    isPositive: true,
+  },
+  {
+    id: "seed-5",
+    name: "Urban Services Hub",
+    category: "General",
+    date: "17 Aug 2024",
+    amount: 65,
+    isPositive: false,
+  },
+];
+
+>>>>>>> b2992dd8b315afbbd4b2dbb0fe3fdca50da8586b
 export const navItems = [
   { name: "Overview", href: "/", Icon: HomeNavIcon },
   { name: "Transactions", href: "/transactions", Icon: TransactionsNavIcon },
@@ -95,6 +155,7 @@ export const budgetColorOptions = [
   { name: "Red", value: "var(--color-accent-red)" },
 ] as const;
 
+<<<<<<< HEAD
 export const potColorOptions = budgetColorOptions;
 
 export const openingBalance = 5000;
@@ -142,6 +203,8 @@ export const initialTransactions: Transaction[] = [
   },
 ];
 
+=======
+>>>>>>> b2992dd8b315afbbd4b2dbb0fe3fdca50da8586b
 export const initialBudgets = [
   {
     name: "Entertainment",
@@ -167,6 +230,7 @@ export const initialBudgets = [
     maximum: 100,
     color: "var(--color-accent-purple)",
   },
+<<<<<<< HEAD
 ] satisfies Budget[];
 
 export const defaultForm = {
@@ -174,32 +238,67 @@ export const defaultForm = {
   maximum: "",
   color: "var(--color-accent-green)",
 } satisfies BudgetForm;
+=======
+] satisfies ReadonlyArray<Budget>;
+
+export const defaultForm: BudgetForm = {
+  name: "",
+  maximum: "",
+  color: "var(--color-accent-green)",
+};
+
+export const potColorOptions = [
+  { name: "Green", value: "var(--color-accent-green)" },
+  { name: "Cyan", value: "var(--color-accent-cyan)" },
+  { name: "Yellow", value: "var(--color-accent-yellow)" },
+  { name: "Navy", value: "var(--color-accent-navy)" },
+  { name: "Purple", value: "var(--color-accent-purple)" },
+  { name: "Red", value: "var(--color-accent-red)" },
+] as const;
+>>>>>>> b2992dd8b315afbbd4b2dbb0fe3fdca50da8586b
 
 export const initialPots = [
   {
     title: "Savings",
     saved: 159,
+<<<<<<< HEAD
     target: 200,
     color: "var(--color-accent-green)",
   },
   {
+=======
+    target: 2000,
+    color: "var(--color-accent-green)",
+  },
+  {
+    title: "Concert Ticket",
+    saved: 110,
+    target: 150,
+    color: "var(--color-accent-navy)",
+  },
+  {
+>>>>>>> b2992dd8b315afbbd4b2dbb0fe3fdca50da8586b
     title: "Gift",
     saved: 40,
     target: 60,
     color: "var(--color-accent-cyan)",
   },
   {
+<<<<<<< HEAD
     title: "Concert",
     saved: 110,
     target: 300,
     color: "var(--color-accent-navy)",
   },
   {
+=======
+>>>>>>> b2992dd8b315afbbd4b2dbb0fe3fdca50da8586b
     title: "New Laptop",
     saved: 10,
     target: 1000,
     color: "var(--color-accent-yellow)",
   },
+<<<<<<< HEAD
 ] satisfies Pot[];
 
 export const defaultPotForm = {
@@ -207,3 +306,18 @@ export const defaultPotForm = {
   target: "",
   color: "var(--color-accent-green)",
 } satisfies PotForm;
+=======
+  {
+    title: "Holiday",
+    saved: 531,
+    target: 1440,
+    color: "var(--color-accent-purple)",
+  },
+] satisfies ReadonlyArray<Pot>;
+
+export const defaultPotForm: PotForm = {
+  title: "",
+  target: "",
+  color: "var(--color-accent-green)",
+};
+>>>>>>> b2992dd8b315afbbd4b2dbb0fe3fdca50da8586b

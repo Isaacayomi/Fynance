@@ -40,5 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+<<<<<<< HEAD
 # local explanation notes
 redux-explanation.txt
+=======
+# Explanation file
+/redux-explanation.txt
+>>>>>>> b2992dd8b315afbbd4b2dbb0fe3fdca50da8586b

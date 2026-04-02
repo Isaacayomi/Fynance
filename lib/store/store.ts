@@ -1,6 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
 
 import { loadAuthSession } from "@/lib/auth";
+import {
+  defaultForm,
+  defaultPotForm,
+  initialBills,
+  initialBudgets,
+  initialPots,
+  initialTransactions,
+  openingBalance,
+} from "@/lib/constant";
 import { loadPersistedAppState } from "@/lib/store/persist";
 
 import authReducer from "./features/auth/authSlice";
@@ -15,7 +24,43 @@ export const makeStore = () => {
   const persistedState = loadPersistedAppState();
 
   const preloadedState: Record<string, unknown> = {
-    ...(persistedState ?? {}),
+    budgets: {
+      items: persistedState?.budgets?.items ?? initialBudgets,
+      modal: null,
+      form: { ...defaultForm },
+    },
+    bills: {
+      items: persistedState?.bills?.items ?? initialBills,
+    },
+    finance: persistedState?.finance ?? {
+      openingBalance,
+      transactions: [...initialTransactions],
+    },
+    pots: {
+      items: persistedState?.pots?.items ?? initialPots,
+      modal: null,
+      form: { ...defaultPotForm },
+      amount: "",
+    },
+    ui: {
+      sidebarMinimized: persistedState?.ui?.sidebarMinimized ?? false,
+      loginShowPassword: false,
+      signupShowPassword: false,
+      loginForm: {
+        email: "",
+        password: "",
+        error: "",
+      },
+      signupForm: {
+        name: "",
+        email: "",
+        password: "",
+        error: "",
+      },
+      transactionsSearchTerm: persistedState?.ui?.transactionsSearchTerm ?? "",
+      recurringBillsSearchTerm:
+        persistedState?.ui?.recurringBillsSearchTerm ?? "",
+    },
   };
 
   if (session) {
@@ -43,5 +88,5 @@ export const makeStore = () => {
 // Infer the type of makeStore
 export type AppStore = ReturnType<typeof makeStore>;
 // Infer the `RootState` and `AppDispatch` types from the store itself
-export type RootState = ReturnType<AppStore['getState']>;
-export type AppDispatch = AppStore['dispatch'];
+export type RootState = ReturnType<AppStore["getState"]>;
+export type AppDispatch = AppStore["dispatch"];
