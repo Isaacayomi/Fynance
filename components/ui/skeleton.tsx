@@ -5,9 +5,10 @@ import { cn } from "@/lib/utils";
 
 interface SkeletonProps {
   className?: string;
+  delay?: number;
 }
 
-export function Skeleton({ className }: SkeletonProps) {
+export function Skeleton({ className, delay = 2.25 }: SkeletonProps) {
   return (
     <div
       className={cn(
@@ -18,14 +19,16 @@ export function Skeleton({ className }: SkeletonProps) {
       <motion.div
         className="absolute inset-0 h-full w-full"
         style={{
-          background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent)",
+          background:
+            "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 45%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.3) 55%, transparent 100%)",
         }}
         initial={{ x: "-100%" }}
         animate={{ x: "100%" }}
         transition={{
           repeat: Infinity,
-          duration: 1.5,
-          ease: "linear",
+          duration: 3.5,
+          ease: "easeInOut",
+          delay,
         }}
       />
     </div>
