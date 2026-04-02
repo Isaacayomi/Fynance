@@ -9,57 +9,11 @@ import {
   Bill,
   Budget,
   BudgetForm,
-  ChartDatum,
   NavItem,
   Pot,
   PotForm,
   Transaction,
 } from "@/types";
-
-export const chartData: ReadonlyArray<ChartDatum> = [
-  { name: "Entertainment", value: 50, color: "var(--color-accent-navy)" },
-  { name: "Bills", value: 250, color: "var(--color-accent-cyan)" },
-  { name: "Dining Out", value: 75, color: "var(--color-accent-yellow)" },
-  { name: "Personal Care", value: 25, color: "var(--color-accent-purple)" },
-];
-
-export const transactions: ReadonlyArray<Transaction> = [
-  {
-    name: "Emma Richardson",
-    category: "General",
-    date: "19 Aug 2024",
-    amount: "+ $75.50",
-    isPositive: true,
-  },
-  {
-    name: "Savory Bites Bistro",
-    category: "Dining Out",
-    date: "19 Aug 2024",
-    amount: "- $55.50",
-    isPositive: false,
-  },
-  {
-    name: "Daniel Carter",
-    category: "General",
-    date: "18 Aug 2024",
-    amount: "- $42.30",
-    isPositive: false,
-  },
-  {
-    name: "Sun Park",
-    category: "General",
-    date: "17 Aug 2024",
-    amount: "+ $120.00",
-    isPositive: true,
-  },
-  {
-    name: "Urban Services Hub",
-    category: "General",
-    date: "17 Aug 2024",
-    amount: "- $65.00",
-    isPositive: false,
-  },
-];
 
 export const navItems = [
   { name: "Overview", href: "/", Icon: HomeNavIcon },
@@ -73,7 +27,7 @@ export const navItems = [
   },
 ] satisfies ReadonlyArray<NavItem>;
 
-export const bills: ReadonlyArray<Bill> = [
+export const initialBills: ReadonlyArray<Bill> = [
   {
     id: 1,
     name: "Spark Electric Solutions",
@@ -142,6 +96,51 @@ export const budgetColorOptions = [
 ] as const;
 
 export const potColorOptions = budgetColorOptions;
+
+export const openingBalance = 5000;
+
+export const initialTransactions: Transaction[] = [
+  {
+    id: "seed-1",
+    name: "Emma Richardson",
+    category: "General",
+    date: "19 Aug 2024",
+    amount: 75.5,
+    isPositive: true,
+  },
+  {
+    id: "seed-2",
+    name: "Savory Bites Bistro",
+    category: "Dining Out",
+    date: "19 Aug 2024",
+    amount: 55.5,
+    isPositive: false,
+  },
+  {
+    id: "seed-3",
+    name: "Daniel Carter",
+    category: "General",
+    date: "18 Aug 2024",
+    amount: 42.3,
+    isPositive: false,
+  },
+  {
+    id: "seed-4",
+    name: "Sun Park",
+    category: "General",
+    date: "17 Aug 2024",
+    amount: 120,
+    isPositive: true,
+  },
+  {
+    id: "seed-5",
+    name: "Urban Services Hub",
+    category: "General",
+    date: "17 Aug 2024",
+    amount: 65,
+    isPositive: false,
+  },
+];
 
 export const initialBudgets: Budget[] = [
   {
