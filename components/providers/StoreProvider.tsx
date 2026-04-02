@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
@@ -8,6 +9,7 @@ import {
 import { Provider } from "react-redux";
 
 import { makeStore } from "@/lib/store/store";
+import { savePersistedAppState } from "@/lib/store/persist";
 
 export default function StoreProvider({
   children,
@@ -25,6 +27,37 @@ export default function StoreProvider({
     () => (isHydrated ? makeStore() : null),
     [isHydrated],
   );
+
+  useEffect(() => {
+    if (!store) {
+      return;
+    }
+
+    // Persist the live dashboard state so reloads keep the latest numbers.
+    const unsubscribe = store.subscribe(() => {
+      const state = store.getState();
+
+      savePersistedAppState({
+        budgets: {
+          items: state.budgets.items,
+        },
+        bills: {
+          items: state.bills.items,
+        },
+        pots: {
+          items: state.pots.items,
+        },
+        finance: state.finance,
+        ui: {
+          sidebarMinimized: state.ui.sidebarMinimized,
+          transactionsSearchTerm: state.ui.transactionsSearchTerm,
+          recurringBillsSearchTerm: state.ui.recurringBillsSearchTerm,
+        },
+      });
+    });
+
+    return unsubscribe;
+  }, [store]);
 
   if (!store) {
     return null;
