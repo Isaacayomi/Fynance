@@ -3,9 +3,9 @@ import { Budget, BudgetsState } from "@/types";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 const initialState: BudgetsState = {
-  items: initialBudgets,
+  items: [...initialBudgets],
   modal: null,
-  form: defaultForm,
+  form: { ...defaultForm },
 };
 
 export const budgetsSlice = createSlice({
@@ -13,7 +13,7 @@ export const budgetsSlice = createSlice({
   initialState,
   reducers: {
     openCreateModal(state) {
-      state.form = defaultForm;
+      state.form = { ...defaultForm };
       state.modal = { type: "create" };
     },
     openEditModal(state, action: PayloadAction<number>) {
@@ -31,7 +31,7 @@ export const budgetsSlice = createSlice({
     },
     closeModal(state) {
       state.modal = null;
-      state.form = defaultForm;
+      state.form = { ...defaultForm };
     },
     setBudgetName(state, action: PayloadAction<string>) {
       state.form.name = action.payload;
@@ -68,7 +68,7 @@ export const budgetsSlice = createSlice({
       }
 
       state.modal = null;
-      state.form = defaultForm;
+      state.form = { ...defaultForm };
     },
     openDeleteModal(state) {
       if (state.modal?.type === "edit") {
@@ -83,10 +83,14 @@ export const budgetsSlice = createSlice({
       const deleteIndex = state.modal.index;
       state.items = state.items.filter((_, index) => index !== deleteIndex);
       state.modal = null;
-      state.form = defaultForm;
+      state.form = { ...defaultForm };
     },
     resetBudgetsState() {
-      return initialState;
+      return {
+        items: [...initialBudgets],
+        modal: null,
+        form: { ...defaultForm },
+      };
     },
     setBudgets(state, action: PayloadAction<Budget[]>) {
       state.items = action.payload;

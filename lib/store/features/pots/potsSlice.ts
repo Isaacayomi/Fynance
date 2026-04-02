@@ -3,9 +3,9 @@ import { Pot, PotsState } from "@/types";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 const initialState: PotsState = {
-  items: initialPots,
+  items: [...initialPots],
   modal: null,
-  form: defaultPotForm,
+  form: { ...defaultPotForm },
   amount: "",
 };
 
@@ -14,7 +14,7 @@ export const potsSlice = createSlice({
   initialState,
   reducers: {
     openCreateModal(state) {
-      state.form = defaultPotForm;
+      state.form = { ...defaultPotForm };
       state.modal = { type: "create" };
       state.amount = "";
     },
@@ -45,7 +45,7 @@ export const potsSlice = createSlice({
     },
     closeModal(state) {
       state.modal = null;
-      state.form = defaultPotForm;
+      state.form = { ...defaultPotForm };
       state.amount = "";
     },
     setPotTitle(state, action: PayloadAction<string>) {
@@ -86,7 +86,7 @@ export const potsSlice = createSlice({
       }
 
       state.modal = null;
-      state.form = defaultPotForm;
+      state.form = { ...defaultPotForm };
       state.amount = "";
     },
     submitMoney(state) {
@@ -132,11 +132,16 @@ export const potsSlice = createSlice({
       const deleteIndex = state.modal.index;
       state.items = state.items.filter((_, index) => index !== deleteIndex);
       state.modal = null;
-      state.form = defaultPotForm;
+      state.form = { ...defaultPotForm };
       state.amount = "";
     },
     resetPotsState() {
-      return initialState;
+      return {
+        items: [...initialPots],
+        modal: null,
+        form: { ...defaultPotForm },
+        amount: "",
+      };
     },
     setPots(state, action: PayloadAction<Pot[]>) {
       state.items = action.payload;
