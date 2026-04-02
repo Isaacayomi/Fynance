@@ -4,18 +4,19 @@ import { useMemo } from "react";
 
 import { Check, ChevronDown, Search } from "@/components/icons";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { Skeleton } from "@/components/ui/skeleton";
+import { payBill } from "@/lib/store/features/bills/billsSlice";
+import { recordExpense } from "@/lib/store/features/finance/financeSlice";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
-import { useLoading } from "@/lib/hooks/use-loading";
 import { setRecurringBillsSearchTerm } from "@/lib/store/features/ui/uiSlice";
-import { bills } from "@/lib/constant";
+import { formatCurrency } from "@/lib/utils";
+import toast from "react-hot-toast";
 
 export default function RecurringBillsPage() {
-  const isLoading = useLoading();
   const dispatch = useAppDispatch();
   const searchTerm = useAppSelector(
     (state) => state.ui.recurringBillsSearchTerm,
   );
+  const bills = useAppSelector((state) => state.bills.items);
 
   const filteredBills = useMemo(
     () =>
@@ -25,7 +26,7 @@ export default function RecurringBillsPage() {
           .toLowerCase()
           .includes(searchTerm.trim().toLowerCase()),
       ),
-    [searchTerm],
+    [bills, searchTerm],
   );
 
   const totalPaid = filteredBills
@@ -38,53 +39,24 @@ export default function RecurringBillsPage() {
     .filter((bill) => bill.status === "due-soon")
     .reduce((acc, bill) => acc + bill.amount, 0);
 
-  if (isLoading) {
-    return (
-      <div className="mx-auto w-full max-w-5xl space-y-6 pb-20 md:pb-6">
-        <Skeleton className="mb-8 h-10 w-64" />
+  const handlePayBill = (billId: number) => {
+    const index = bills.findIndex((entry) => entry.id === billId);
+    const bill = bills[index];
 
-        <div className="flex flex-col gap-6 lg:flex-row">
-          <div className="w-full space-y-6 lg:w-1/3">
-            <Skeleton className="h-29 rounded-xl" />
-            <div className="rounded-xl bg-white p-6 shadow-sm">
-              <Skeleton className="mb-4 h-7 w-24" />
-              <div className="space-y-4">
-                {[...Array(3)].map((_, i) => (
-                  <div key={i} className="flex justify-between py-1">
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-16" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+    if (!bill || bill.status === "paid") {
+      return;
+    }
 
-          <div className="w-full rounded-xl bg-white p-6 shadow-sm lg:w-2/3">
-            <div className="mb-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
-              <Skeleton className="h-10 w-full sm:max-w-xs" />
-              <Skeleton className="h-10 w-32" />
-            </div>
-
-            <div className="space-y-4">
-              {[...Array(6)].map((_, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between py-4 border-b border-gray-100 last:border-0"
-                >
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="h-10 w-10 rounded-full" />
-                    <Skeleton className="h-4 w-32" />
-                  </div>
-                  <Skeleton className="h-4 w-24" />
-                  <Skeleton className="h-4 w-16" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+    dispatch(payBill(index));
+    dispatch(
+      recordExpense({
+        name: bill.name,
+        category: "Recurring Bill",
+        amount: bill.amount,
+      }),
     );
-  }
+    toast.success(`${bill.name} marked as paid.`);
+  };
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-20 md:pb-6">
@@ -113,7 +85,7 @@ export default function RecurringBillsPage() {
             <div>
               <p className="mb-1 text-sm font-medium opacity-80">Total Bills</p>
               <p className="text-3xl font-bold tracking-tight">
-                ${(totalPaid + totalUpcoming + totalDueSoon).toFixed(2)}
+                {formatCurrency(totalPaid + totalUpcoming + totalDueSoon)}
               </p>
             </div>
           </div>
@@ -126,7 +98,7 @@ export default function RecurringBillsPage() {
                   Paid Bills
                 </span>
                 <span className="text-sm font-bold text-gray-900">
-                  ${totalPaid.toFixed(2)}
+                  {formatCurrency(totalPaid)}
                 </span>
               </div>
               <div className="flex justify-between border-b border-gray-100 py-1 last:border-0">
@@ -134,7 +106,7 @@ export default function RecurringBillsPage() {
                   Total Upcoming
                 </span>
                 <span className="text-sm font-bold text-gray-900">
-                  ${totalUpcoming.toFixed(2)}
+                  {formatCurrency(totalUpcoming)}
                 </span>
               </div>
               <div className="flex justify-between border-b border-gray-100 py-1 last:border-0">
@@ -142,7 +114,7 @@ export default function RecurringBillsPage() {
                   Due Soon
                 </span>
                 <span className="text-sm font-bold text-(--color-accent-red)">
-                  ${totalDueSoon.toFixed(2)}
+                  {formatCurrency(totalDueSoon)}
                 </span>
               </div>
             </div>
@@ -183,14 +155,17 @@ export default function RecurringBillsPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-gray-200 text-left">
-                  <th className="w-1/2 pb-4 text-sm font-normal text-gray-500">
+                  <th className="w-2/5 pb-4 text-sm font-normal text-gray-500">
                     Bill Title
                   </th>
-                  <th className="w-1/4 pb-4 text-sm font-normal text-gray-500">
+                  <th className="w-1/5 pb-4 text-sm font-normal text-gray-500">
                     Due Date
                   </th>
-                  <th className="w-1/4 pb-4 text-right text-sm font-normal text-gray-500">
+                  <th className="w-1/5 pb-4 text-right text-sm font-normal text-gray-500">
                     Amount
+                  </th>
+                  <th className="w-1/5 pb-4 text-right text-sm font-normal text-gray-500">
+                    Action
                   </th>
                 </tr>
               </thead>
@@ -228,8 +203,18 @@ export default function RecurringBillsPage() {
                       <span
                         className={`text-sm font-bold ${bill.status === "due-soon" ? "text-(--color-accent-red)" : "text-gray-900"}`}
                       >
-                        ${bill.amount.toFixed(2)}
+                        {formatCurrency(bill.amount)}
                       </span>
+                    </td>
+                    <td className="py-4 text-right">
+                      <button
+                        type="button"
+                        className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-bold text-gray-900 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={bill.status === "paid"}
+                        onClick={() => handlePayBill(bill.id)}
+                      >
+                        {bill.status === "paid" ? "Paid" : "Pay bill"}
+                      </button>
                     </td>
                   </tr>
                 ))}
