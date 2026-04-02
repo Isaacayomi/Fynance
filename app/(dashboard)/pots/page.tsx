@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { potColorOptions } from "@/lib/constant";
-import { recordPotContribution, recordPotWithdrawal } from "@/lib/store/features/finance/financeSlice";
+import {
+  recordPotContribution,
+  recordPotWithdrawal,
+} from "@/lib/store/features/finance/financeSlice";
 import {
   closePotsModal,
   deletePotItem,
@@ -43,7 +46,8 @@ export default function PotsPage() {
     finance.openingBalance +
     finance.transactions.reduce(
       (acc, transaction) =>
-        acc + (transaction.isPositive ? transaction.amount : -transaction.amount),
+        acc +
+        (transaction.isPositive ? transaction.amount : -transaction.amount),
       0,
     );
 
@@ -62,7 +66,11 @@ export default function PotsPage() {
         return;
       }
 
-      if (modal.type === "withdraw" && modalPot && parsedAmount > modalPot.saved) {
+      if (
+        modal.type === "withdraw" &&
+        modalPot &&
+        parsedAmount > modalPot.saved
+      ) {
         toast.error("You cannot withdraw more than the pot holds.");
         return;
       }
@@ -163,6 +171,10 @@ export default function PotsPage() {
           + Add New Pot
         </Button>
       </div>
+
+      {pots.length === 0 && (
+        <p className="flex items-center justify-center h-screen">No pots</p>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {pots.map((pot, index) => {
