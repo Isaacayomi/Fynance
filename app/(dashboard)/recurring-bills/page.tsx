@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Check, ChevronDown, Search } from "@/components/icons";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -8,8 +8,25 @@ import { payBill } from "@/lib/store/features/bills/billsSlice";
 import { recordExpense } from "@/lib/store/features/finance/financeSlice";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { setRecurringBillsSearchTerm } from "@/lib/store/features/ui/uiSlice";
-import { formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 import toast from "react-hot-toast";
+
+type SortOption = "latest" | "oldest" | "amount-desc" | "amount-asc";
+type FilterOption = "all" | "paid" | "due-soon" | "upcoming";
+
+const SORT_OPTIONS: Array<{ label: string; value: SortOption }> = [
+  { label: "Latest", value: "latest" },
+  { label: "Oldest", value: "oldest" },
+  { label: "Highest Amount", value: "amount-desc" },
+  { label: "Lowest Amount", value: "amount-asc" },
+];
+
+const FILTER_OPTIONS: Array<{ label: string; value: FilterOption }> = [
+  { label: "All Bills", value: "all" },
+  { label: "Paid", value: "paid" },
+  { label: "Due Soon", value: "due-soon" },
+  { label: "Upcoming", value: "upcoming" },
+];
 
 export default function RecurringBillsPage() {
   const dispatch = useAppDispatch();
@@ -17,16 +34,61 @@ export default function RecurringBillsPage() {
     (state) => state.ui.recurringBillsSearchTerm,
   );
   const bills = useAppSelector((state) => state.bills.items);
+  const [sortBy, setSortBy] = useState<SortOption>("latest");
+  const [filterBy, setFilterBy] = useState<FilterOption>("all");
+  const [activeMenu, setActiveMenu] = useState<"sort" | "filter" | null>(null);
+
+  const sortMenuRef = useRef<HTMLDivElement>(null);
+  const filterMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      if (sortMenuRef.current && !sortMenuRef.current.contains(target)) {
+        setActiveMenu((current) => (current === "sort" ? null : current));
+      }
+
+      if (filterMenuRef.current && !filterMenuRef.current.contains(target)) {
+        setActiveMenu((current) => (current === "filter" ? null : current));
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+
+    return () => document.removeEventListener("mousedown", handlePointerDown);
+  }, []);
 
   const filteredBills = useMemo(
-    () =>
-      bills.filter((bill) =>
+    () => {
+      const normalizedSearch = searchTerm.trim().toLowerCase();
+
+      const searchedBills = bills.filter((bill) =>
         [bill.name, bill.date, bill.status]
           .join(" ")
           .toLowerCase()
-          .includes(searchTerm.trim().toLowerCase()),
-      ),
-    [bills, searchTerm],
+          .includes(normalizedSearch),
+      );
+
+      const statusFilteredBills = searchedBills.filter((bill) =>
+        filterBy === "all" ? true : bill.status === filterBy,
+      );
+
+      return [...statusFilteredBills].sort((left, right) => {
+        switch (sortBy) {
+          case "oldest":
+            return left.id - right.id;
+          case "amount-desc":
+            return right.amount - left.amount;
+          case "amount-asc":
+            return left.amount - right.amount;
+          case "latest":
+          default:
+            return right.id - left.id;
+        }
+      });
+    },
+    [bills, filterBy, searchTerm, sortBy],
   );
 
   const totalPaid = filteredBills
@@ -57,6 +119,12 @@ export default function RecurringBillsPage() {
     );
     toast.success(`${bill.name} marked as paid.`);
   };
+
+  const sortLabel =
+    SORT_OPTIONS.find((option) => option.value === sortBy)?.label ?? "Latest";
+  const filterLabel =
+    FILTER_OPTIONS.find((option) => option.value === filterBy)?.label ??
+    "All Bills";
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-20 md:pb-6">
@@ -138,18 +206,90 @@ export default function RecurringBillsPage() {
               />
             </div>
 
-            <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="flex w-full gap-4 sm:w-auto">
+            <div className="relative flex-1 sm:flex-initial" ref={sortMenuRef}>
               <span className="hidden text-sm text-gray-500 sm:inline">
                 Sort by
               </span>
               <button
                 type="button"
                 className="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium sm:w-auto"
+                onClick={() =>
+                  setActiveMenu((current) => (current === "sort" ? null : "sort"))
+                }
+                aria-haspopup="menu"
+                aria-expanded={activeMenu === "sort"}
               >
-                Latest <ChevronDown size={16} className="text-gray-500" />
+                {sortLabel} <ChevronDown size={16} className="text-gray-500" />
               </button>
+
+              {activeMenu === "sort" ? (
+                <div className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                  {SORT_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={cn(
+                        "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50",
+                        sortBy === option.value
+                          ? "bg-[rgba(39,124,120,0.08)] font-semibold text-(--color-primary-dark)"
+                          : "text-gray-700",
+                      )}
+                      onClick={() => {
+                        setSortBy(option.value);
+                        setActiveMenu(null);
+                      }}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="relative flex-1 sm:flex-initial" ref={filterMenuRef}>
+              <span className="hidden text-sm text-gray-500 sm:inline">
+                Filter by
+              </span>
+              <button
+                type="button"
+                className="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium sm:w-auto"
+                onClick={() =>
+                  setActiveMenu((current) =>
+                    current === "filter" ? null : "filter",
+                  )
+                }
+                aria-haspopup="menu"
+                aria-expanded={activeMenu === "filter"}
+              >
+                {filterLabel} <ChevronDown size={16} className="text-gray-500" />
+              </button>
+
+              {activeMenu === "filter" ? (
+                <div className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                  {FILTER_OPTIONS.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className={cn(
+                        "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50",
+                        filterBy === option.value
+                          ? "bg-[rgba(39,124,120,0.08)] font-semibold text-(--color-primary-dark)"
+                          : "text-gray-700",
+                      )}
+                      onClick={() => {
+                        setFilterBy(option.value);
+                        setActiveMenu(null);
+                      }}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
+        </div>
 
           <div className="overflow-x-auto">
             <table className="w-full">
