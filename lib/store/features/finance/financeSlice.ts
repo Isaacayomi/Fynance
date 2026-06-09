@@ -1,6 +1,8 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
+import { getTransactions } from "@/lib/firestore";
 import { initialTransactions, openingBalance } from "@/lib/constant";
+import type { RootState } from "@/lib/store/store";
 import type { LedgerState, Transaction } from "@/types";
 
 type MoneyEntryPayload = {
@@ -38,6 +40,20 @@ const initialState: LedgerState = {
   transactions: [...initialTransactions],
 };
 
+export const fetchTransactions = createAsyncThunk<
+  LedgerState,
+  string,
+  { state: RootState }
+>("finance/fetchTransactions", async (userId, thunkApi) => {
+  const transactions = await getTransactions(userId);
+  const openingBalance = thunkApi.getState().finance.openingBalance;
+
+  return {
+    openingBalance,
+    transactions,
+  };
+});
+
 export const financeSlice = createSlice({
   name: "finance",
   initialState,
@@ -63,6 +79,12 @@ export const financeSlice = createSlice({
     setLedgerState(_: LedgerState, action: PayloadAction<LedgerState>) {
       return action.payload;
     },
+  },
+  extraReducers(builder) {
+    builder.addCase(fetchTransactions.fulfilled, (state, action) => {
+      state.openingBalance = action.payload.openingBalance;
+      state.transactions = action.payload.transactions;
+    });
   },
 });
 

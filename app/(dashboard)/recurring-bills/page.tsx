@@ -4,8 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Check, ChevronDown, Search } from "@/components/icons";
 import { PersonAvatar } from "@/components/ui/person-avatar";
-import { payBill } from "@/lib/store/features/bills/billsSlice";
-import { recordExpense } from "@/lib/store/features/finance/financeSlice";
+import { payBillOnFirestore } from "@/lib/store/features/bills/billsSlice";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { setRecurringBillsSearchTerm } from "@/lib/store/features/ui/uiSlice";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -30,6 +29,7 @@ const FILTER_OPTIONS: Array<{ label: string; value: FilterOption }> = [
 
 export default function RecurringBillsPage() {
   const dispatch = useAppDispatch();
+  const userId = useAppSelector((state) => state.auth.user?.uid);
   const searchTerm = useAppSelector(
     (state) => state.ui.recurringBillsSearchTerm,
   );
@@ -101,7 +101,7 @@ export default function RecurringBillsPage() {
     .filter((bill) => bill.status === "due-soon")
     .reduce((acc, bill) => acc + bill.amount, 0);
 
-  const handlePayBill = (billId: number) => {
+  const handlePayBill = async (billId: number) => {
     const index = bills.findIndex((entry) => entry.id === billId);
     const bill = bills[index];
 
@@ -109,14 +109,12 @@ export default function RecurringBillsPage() {
       return;
     }
 
-    dispatch(payBill(index));
-    dispatch(
-      recordExpense({
-        name: bill.name,
-        category: "Recurring Bill",
-        amount: bill.amount,
-      }),
-    );
+    if (!userId) {
+      toast.error("You need to be signed in to pay a bill.");
+      return;
+    }
+
+    await dispatch(payBillOnFirestore({ userId, billId })).unwrap();
     toast.success(`${bill.name} marked as paid.`);
   };
 

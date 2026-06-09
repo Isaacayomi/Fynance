@@ -6,24 +6,20 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { potColorOptions } from "@/lib/constant";
 import {
-  recordPotContribution,
-  recordPotWithdrawal,
-} from "@/lib/store/features/finance/financeSlice";
-import {
   closePotsModal,
-  deletePotItem,
+  adjustPotFunds,
   openAddMoneyModal,
   openCreatePotModal,
   openDeletePotModal,
   openEditPotModal,
   openPotMenuModal,
   openWithdrawMoneyModal,
+  persistPotChanges,
+  removePotFromFirestore,
   setPotAmount,
   setPotColor,
   setPotTarget,
   setPotTitle,
-  submitPotItem,
-  submitPotMoney,
 } from "@/lib/store/features/pots/potsSlice";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { formatCurrency, cn } from "@/lib/utils";
@@ -31,6 +27,7 @@ import toast from "react-hot-toast";
 
 export default function PotsPage() {
   const dispatch = useAppDispatch();
+  const userId = useAppSelector((state) => state.auth.user?.uid);
   const pots = useAppSelector((state) => state.pots.items);
   const modal = useAppSelector((state) => state.pots.modal);
   const potForm = useAppSelector((state) => state.pots.form);
@@ -51,7 +48,7 @@ export default function PotsPage() {
       0,
     );
 
-  const handleSubmitPot = () => {
+  const handleSubmitPot = async () => {
     // Add and withdraw flows also move money in the main ledger.
     if (modal?.type === "add" || modal?.type === "withdraw") {
       const parsedAmount = Number(amount);
@@ -75,20 +72,17 @@ export default function PotsPage() {
         return;
       }
 
-      dispatch(submitPotMoney());
-      dispatch(
-        modal.type === "add"
-          ? recordPotContribution({
-              name: modalPot?.title ?? "Pot transfer",
-              category: "Pot savings",
-              amount: parsedAmount,
-            })
-          : recordPotWithdrawal({
-              name: modalPot?.title ?? "Pot transfer",
-              category: "Pot withdrawal",
-              amount: parsedAmount,
-            }),
-      );
+      if (!userId) {
+        toast.error("You need to be signed in to update a pot.");
+        return;
+      }
+
+      await dispatch(
+        adjustPotFunds({
+          userId,
+          direction: modal.type === "add" ? "add" : "withdraw",
+        }),
+      ).unwrap();
       toast.success(
         modal.type === "add" ? "Money added to pot." : "Money withdrawn.",
       );
@@ -107,13 +101,23 @@ export default function PotsPage() {
       return;
     }
 
-    dispatch(submitPotItem());
+    if (!userId) {
+      toast.error("You need to be signed in to save a pot.");
+      return;
+    }
+
+    await dispatch(persistPotChanges(userId)).unwrap();
     toast.success(modal?.type === "edit" ? "Pot updated." : "Pot added.");
   };
 
-  const handleDeletePot = () => {
+  const handleDeletePot = async () => {
     // Keep destructive actions explicit and visible to the user.
-    dispatch(deletePotItem());
+    if (!userId) {
+      toast.error("You need to be signed in to delete a pot.");
+      return;
+    }
+
+    await dispatch(removePotFromFirestore(userId)).unwrap();
     toast.success("Pot deleted.");
   };
 

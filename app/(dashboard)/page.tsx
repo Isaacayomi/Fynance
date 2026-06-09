@@ -18,12 +18,11 @@ export default function OverviewPage() {
 
   const budgetChartData = budgets.map((entry) => ({
     ...entry,
-    value: entry.value,
     fill: entry.color,
   }));
 
-  const totalSpent = budgets.reduce((acc, curr) => acc + curr.value, 0);
-  const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
+  const totalSpent = budgetChartData.reduce((acc, curr) => acc + curr.value, 0);
+  const totalLimit = budgetChartData.reduce((acc, curr) => acc + curr.maximum, 0);
   const totalSaved = pots.reduce((acc, curr) => acc + curr.saved, 0);
 
   const totalIncome = finance.transactions
@@ -184,18 +183,22 @@ export default function OverviewPage() {
 
             <div className="flex items-center gap-6">
               <div className="relative flex h-64 w-1/2 items-center justify-center">
-                <PieChart width={256} height={256}>
-                  <Tooltip content={<PieTooltip />} cursor={false} />
-                  <Pie
-                    data={budgetChartData}
-                    nameKey="name"
-                    innerRadius={80}
-                    outerRadius={110}
-                    paddingAngle={0}
-                    dataKey="value"
-                    shape={PieShape}
-                  />
-                </PieChart>
+                {totalSpent > 0 ? (
+                  <PieChart width={256} height={256}>
+                    <Tooltip content={<PieTooltip />} cursor={false} />
+                    <Pie
+                      data={budgetChartData}
+                      nameKey="name"
+                      innerRadius={80}
+                      outerRadius={110}
+                      paddingAngle={0}
+                      dataKey="value"
+                      shape={PieShape}
+                    />
+                  </PieChart>
+                ) : (
+                  null
+                )}
 
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center">
                   <p className="text-3xl font-bold text-gray-900">

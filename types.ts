@@ -80,6 +80,7 @@ export type AuthFormState = {
 };
 
 export type Budget = {
+  id?: string;
   name: string;
   value: number;
   maximum: number;
@@ -89,6 +90,7 @@ export type Budget = {
 export type BudgetModalState =
   | { type: "create" }
   | { type: "edit"; index: number }
+  | { type: "spend"; index: number }
   | { type: "delete"; index: number }
   | null;
 
@@ -102,9 +104,11 @@ export type BudgetsState = {
   items: Budget[];
   modal: BudgetModalState;
   form: BudgetForm;
+  amount: string;
 };
 
 export type Pot = {
+  id?: string;
   title: string;
   saved: number;
   target: number;

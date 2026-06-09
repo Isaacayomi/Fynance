@@ -14,23 +14,28 @@ import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { formatCurrency } from "@/lib/utils";
 import {
+  adjustBudgetSpend,
   closeBudgetsModal,
-  deleteBudgetItem,
   openCreateBudgetModal,
   openDeleteBudgetModal,
   openEditBudgetModal,
+  openSpendModal,
+  persistBudgetChanges,
+  setBudgetAmount,
   setBudgetColor,
   setBudgetMaximum,
   setBudgetName,
-  submitBudgetItem,
+  removeBudgetFromFirestore,
 } from "@/lib/store/features/budgets/budgetsSlice";
 import { budgetColorOptions } from "@/lib/constant";
 
 export default function BudgetsPage() {
   const dispatch = useAppDispatch();
+  const userId = useAppSelector((state) => state.auth.user?.uid);
   const budgets = useAppSelector((state) => state.budgets.items);
   const modal = useAppSelector((state) => state.budgets.modal);
   const form = useAppSelector((state) => state.budgets.form);
+  const amount = useAppSelector((state) => state.budgets.amount);
 
   const pieData = budgets.map((entry) => ({
     ...entry,
@@ -38,9 +43,12 @@ export default function BudgetsPage() {
   }));
 
   const totalSpent = budgets.reduce((acc, curr) => acc + curr.value, 0);
-  const totalLimit = budgets.reduce((acc, curr) => acc + curr.maximum, 0);
+  const totalLimit = budgets.reduce(
+    (acc, curr) => acc + curr.maximum,
+    0,
+  );
 
-  const handleSubmitBudget = () => {
+  const handleSubmitBudget = async () => {
     // Validate on the client before dispatching the reducer mutation.
     const maximum = Number(form.maximum);
 
@@ -54,14 +62,41 @@ export default function BudgetsPage() {
       return;
     }
 
-    dispatch(submitBudgetItem());
+    if (!userId) {
+      toast.error("You need to be signed in to save a budget.");
+      return;
+    }
+
+    await dispatch(persistBudgetChanges(userId)).unwrap();
     toast.success(modal?.type === "edit" ? "Budget updated." : "Budget added.");
   };
 
-  const handleDeleteBudget = () => {
+  const handleDeleteBudget = async () => {
     // Deletions are immediate, so show confirmation right after dispatch.
-    dispatch(deleteBudgetItem());
+    if (!userId) {
+      toast.error("You need to be signed in to delete a budget.");
+      return;
+    }
+
+    await dispatch(removeBudgetFromFirestore(userId)).unwrap();
     toast.success("Budget deleted.");
+  };
+
+  const handleSubmitBudgetSpend = async () => {
+    const parsedAmount = Number(amount);
+
+    if (Number.isNaN(parsedAmount) || parsedAmount <= 0) {
+      toast.error("Please enter a valid amount.");
+      return;
+    }
+
+    if (!userId) {
+      toast.error("You need to be signed in to update a budget.");
+      return;
+    }
+
+    await dispatch(adjustBudgetSpend(userId)).unwrap();
+    toast.success("Budget spending updated.");
   };
 
   return (
@@ -79,19 +114,22 @@ export default function BudgetsPage() {
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="w-full rounded-[20px] bg-white p-6 shadow-sm lg:sticky lg:top-6 lg:w-[40%] lg:self-start">
           <div className="relative mb-6 flex h-64 items-center justify-center">
-            <PieChart width={256} height={256}>
-              <Tooltip content={<PieTooltip />} cursor={false} />
-              <Pie
-                data={pieData}
-                nameKey="name"
-                innerRadius={80}
-                outerRadius={110}
-                paddingAngle={0}
-                dataKey="value"
-                shape={PieShape}
-              >
-              </Pie>
-            </PieChart>
+            {totalSpent > 0 ? (
+              <PieChart width={256} height={256}>
+                <Tooltip content={<PieTooltip />} cursor={false} />
+                <Pie
+                  data={pieData}
+                  nameKey="name"
+                  innerRadius={80}
+                  outerRadius={110}
+                  paddingAngle={0}
+                  dataKey="value"
+                  shape={PieShape}
+                />
+              </PieChart>
+            ) : (
+              null
+            )}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center flex-col gap-0.5">
               <p className="text-3xl font-bold text-gray-900">
                 {formatCurrency(totalSpent)}
@@ -155,14 +193,24 @@ export default function BudgetsPage() {
                       {budget.name}
                     </h2>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => dispatch(openEditBudgetModal(index))}
-                    className="text-gray-400 transition-colors hover:text-gray-600"
-                    aria-label={`Edit ${budget.name} budget`}
-                  >
-                    <MoreHorizontal size={20} />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => dispatch(openSpendModal(index))}
+                      className="h-9 px-3 text-sm"
+                    >
+                      + Spent
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => dispatch(openEditBudgetModal(index))}
+                      className="text-gray-400 transition-colors hover:text-gray-600"
+                      aria-label={`Edit ${budget.name} budget`}
+                    >
+                      <MoreHorizontal size={20} />
+                    </button>
+                  </div>
                 </div>
 
                 <p className="mb-1 text-sm font-medium text-gray-500">
@@ -246,6 +294,8 @@ export default function BudgetsPage() {
         title={
           modal?.type === "edit"
             ? "Edit Budget"
+            : modal?.type === "spend"
+              ? "Add Budget Spend"
             : modal?.type === "delete"
               ? "Delete Budget"
               : "Add New Budget"
@@ -253,6 +303,8 @@ export default function BudgetsPage() {
         description={
           modal?.type === "delete"
             ? "This will remove the budget from your dashboard."
+            : modal?.type === "spend"
+              ? "Enter how much has been spent against this budget."
             : "Set a spending limit and theme for this budget."
         }
         footer={
@@ -270,6 +322,16 @@ export default function BudgetsPage() {
               >
                 Delete Budget
               </Button>
+            </div>
+          ) : modal?.type === "spend" ? (
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <Button
+                variant="outline"
+                onClick={() => dispatch(closeBudgetsModal())}
+              >
+                Cancel
+              </Button>
+              <Button onClick={handleSubmitBudgetSpend}>Save Spend</Button>
             </div>
           ) : (
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
@@ -299,60 +361,82 @@ export default function BudgetsPage() {
         }
       >
         <div className="space-y-5">
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-900">
-              Budget Name
-            </label>
-            <Input
-              value={form.name}
-              onChange={(event) => dispatch(setBudgetName(event.target.value))}
-              placeholder="e.g. Dining Out"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-900">
-              Maximum Spend
-            </label>
-            <Input
-              value={form.maximum}
-              onChange={(event) =>
-                dispatch(setBudgetMaximum(event.target.value))
-              }
-              inputMode="decimal"
-              placeholder="0.00"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-gray-900">Theme</label>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {budgetColorOptions.map((color) => {
-                const isActive = form.color === color.value;
-                return (
-                  <button
-                    key={color.value}
-                    type="button"
-                    onClick={() => dispatch(setBudgetColor(color.value))}
-                    className={cn(
-                      "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
-                      isActive
-                        ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
-                        : "border-gray-200 hover:border-gray-300",
-                    )}
-                  >
-                    <span
-                      className="h-4 w-4 rounded-full"
-                      style={{ backgroundColor: color.value }}
-                    />
-                    <span className="text-sm font-medium text-gray-900">
-                      {color.name}
-                    </span>
-                  </button>
-                );
-              })}
+          {modal?.type === "spend" ? (
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-gray-900">
+                Amount Spent
+              </label>
+              <Input
+                value={amount}
+                onChange={(event) =>
+                  dispatch(setBudgetAmount(event.target.value))
+                }
+                inputMode="decimal"
+                placeholder="0.00"
+              />
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-gray-900">
+                  Budget Name
+                </label>
+                <Input
+                  value={form.name}
+                  onChange={(event) =>
+                    dispatch(setBudgetName(event.target.value))
+                  }
+                  placeholder="e.g. Dining Out"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-gray-900">
+                  Maximum Spend
+                </label>
+                <Input
+                  value={form.maximum}
+                  onChange={(event) =>
+                    dispatch(setBudgetMaximum(event.target.value))
+                  }
+                  inputMode="decimal"
+                  placeholder="0.00"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-semibold text-gray-900">
+                  Theme
+                </label>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {budgetColorOptions.map((color) => {
+                    const isActive = form.color === color.value;
+                    return (
+                      <button
+                        key={color.value}
+                        type="button"
+                        onClick={() => dispatch(setBudgetColor(color.value))}
+                        className={cn(
+                          "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
+                          isActive
+                            ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
+                            : "border-gray-200 hover:border-gray-300",
+                        )}
+                      >
+                        <span
+                          className="h-4 w-4 rounded-full"
+                          style={{ backgroundColor: color.value }}
+                        />
+                        <span className="text-sm font-medium text-gray-900">
+                          {color.name}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </Modal>
     </div>
