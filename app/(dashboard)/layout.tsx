@@ -22,14 +22,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch();
   const isMinimized = useAppSelector((state) => state.ui.sidebarMinimized);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const isAuthReady = useAppSelector((state) => state.auth.isReady);
   const user = useAppSelector((state) => state.auth.user);
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (isAuthReady && !isAuthenticated) {
       // Protect dashboard routes by forcing unauthenticated users back to login.
       router.replace("/login");
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthReady, isAuthenticated, router]);
 
   const handleLogout = () => {
     logoutUser()
@@ -44,6 +45,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         toast.error(message);
       });
   };
+
+  if (!isAuthReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-(--color-beige-bg)">
+        <div className="inline-flex items-center gap-3 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-(--color-primary-dark) shadow-sm">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-(--color-primary-dark)/20 border-t-(--color-primary-dark)" />
+          Checking your session...
+        </div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return null;

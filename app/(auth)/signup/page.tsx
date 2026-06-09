@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import { Eye, EyeOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { registerUser } from "@/lib/auth";
+import { logoutUser, registerUser } from "@/lib/auth";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import {
   resetSignupForm,
@@ -77,6 +77,7 @@ export default function SignUpPage() {
 
     try {
       await registerUser(normalizedName, form.email, form.password);
+      await logoutUser();
       setFieldErrors({});
       toast.success("Account created successfully.");
       router.replace("/login");

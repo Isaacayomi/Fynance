@@ -155,6 +155,7 @@ export default function LoginPage() {
           <label className="text-xs font-bold text-gray-500">Password</label>
           <div className="relative">
             <Input
+              placeholder="Enter Password"
               type={showPassword ? "text" : "password"}
               className={`h-12 rounded-[20px] bg-[#FCFAF8] pr-11 ${
                 fieldErrors.password
