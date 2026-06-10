@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import { Eye, EyeOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authenticateUser, demoCredentials, saveAuthSession } from "@/lib/auth";
+import { loginUser } from "@/lib/auth";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { login } from "@/lib/store/features/auth/authSlice";
 import {
@@ -18,6 +18,10 @@ import {
   setLoginPassword,
   setLoginShowPassword,
 } from "@/lib/store/features/ui/uiSlice";
+
+function isValidEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
 
 export default function LoginPage() {
   const dispatch = useAppDispatch();
@@ -31,36 +35,65 @@ export default function LoginPage() {
     dispatch(setLoginShowPassword(false));
 
     if (isAuthenticated) {
-      // Already signed in, so send the user straight to the dashboard.
       router.replace("/");
     }
   }, [dispatch, isAuthenticated, router]);
 
-  const handleDemoFill = () => {
-    // Preload the sample account to make testing the login flow faster.
-    dispatch(setLoginEmail(demoCredentials.email));
-    dispatch(setLoginPassword(demoCredentials.password));
-    dispatch(setLoginError(""));
-    toast("Demo details filled.");
-  };
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     dispatch(setLoginError(""));
 
-    // Authenticate against local storage and the bundled demo account.
-    const user = authenticateUser(form.email, form.password);
-
-    if (!user) {
-      dispatch(setLoginError("Invalid email or password."));
-      toast.error("Invalid email or password.");
+    if (!form.email.trim()) {
+      dispatch(setLoginError("Email is required."));
+      toast.error("Email is required.");
       return;
     }
 
-    saveAuthSession(user);
-    dispatch(login(user));
-    toast.success("Logged in successfully.");
-    router.replace("/");
+    if (!isValidEmail(form.email)) {
+      dispatch(setLoginError("Enter a valid email address."));
+      toast.error("Enter a valid email address.");
+      return;
+    }
+
+    if (!form.password.trim()) {
+      dispatch(setLoginError("Password is required."));
+      toast.error("Password is required.");
+      return;
+    }
+
+    try {
+      const user = await loginUser(form.email, form.password);
+      dispatch(login(user));
+      toast.success("Logged in successfully.");
+      router.replace("/");
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+
+      if (code === "auth/invalid-email") {
+        dispatch(setLoginError("Enter a valid email address."));
+        toast.error("Enter a valid email address.");
+        return;
+      }
+
+      if (
+        code === "auth/invalid-credential" ||
+        code === "auth/user-not-found" ||
+        code === "auth/wrong-password"
+      ) {
+        const message =
+          "We couldn’t find an account with those details. Please check your email and password, or create an account.";
+        dispatch(setLoginError(message));
+        toast.error(message);
+        return;
+      }
+
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to log in with those credentials.";
+      dispatch(setLoginError(message));
+      toast.error(message);
+    }
   };
 
   return (
@@ -84,7 +117,6 @@ export default function LoginPage() {
             autoComplete="email"
             value={form.email}
             onChange={(event) => dispatch(setLoginEmail(event.target.value))}
-            required
           />
         </div>
 
@@ -96,8 +128,9 @@ export default function LoginPage() {
               className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8] pr-11"
               autoComplete="current-password"
               value={form.password}
-              onChange={(event) => dispatch(setLoginPassword(event.target.value))}
-              required
+              onChange={(event) =>
+                dispatch(setLoginPassword(event.target.value))
+              }
             />
             <button
               type="button"
@@ -120,31 +153,6 @@ export default function LoginPage() {
           Login
         </Button>
       </form>
-
-      <div className="rounded-3xl border border-[rgba(39,124,120,0.14)] bg-[rgba(39,124,120,0.06)] p-4">
-        <div className="space-y-3">
-          <div>
-            <p className="text-sm font-semibold text-(--color-primary-dark)">
-              Demo login
-            </p>
-            <p className="mt-1 text-sm text-[#696868]">
-              Email: {demoCredentials.email}
-            </p>
-            <p className="text-sm text-[#696868]">
-              Password: {demoCredentials.password}
-            </p>
-          </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full rounded-[18px] border-[rgba(39,124,120,0.18)] bg-white/70"
-            onClick={handleDemoFill}
-          >
-            Fill demo details
-          </Button>
-        </div>
-      </div>
 
       <p className="text-center text-sm text-gray-500">
         Need an account?{" "}

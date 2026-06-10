@@ -8,9 +8,8 @@ import toast from "react-hot-toast";
 import { Eye, EyeOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { registerUser, saveAuthSession } from "@/lib/auth";
+import { registerUser } from "@/lib/auth";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
-import { login } from "@/lib/store/features/auth/authSlice";
 import {
   resetSignupForm,
   setSignupEmail,
@@ -19,6 +18,10 @@ import {
   setSignupPassword,
   setSignupShowPassword,
 } from "@/lib/store/features/ui/uiSlice";
+
+function isValidEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
 
 export default function SignUpPage() {
   const dispatch = useAppDispatch();
@@ -32,16 +35,14 @@ export default function SignUpPage() {
     dispatch(setSignupShowPassword(false));
 
     if (isAuthenticated) {
-      // Authenticated users do not need to stay on the sign-up screen.
       router.replace("/");
     }
   }, [dispatch, isAuthenticated, router]);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     dispatch(setSignupError(""));
 
-    // Keep the validation lightweight but explicit for local demo accounts.
     const normalizedName = form.name?.trim() ?? "";
 
     if (normalizedName.length < 2) {
@@ -51,8 +52,14 @@ export default function SignUpPage() {
     }
 
     if (!form.email.trim()) {
-      dispatch(setSignupError("Please enter an email address."));
-      toast.error("Please enter an email address.");
+      dispatch(setSignupError("Email is required."));
+      toast.error("Email is required.");
+      return;
+    }
+
+    if (!isValidEmail(form.email)) {
+      dispatch(setSignupError("Enter a valid email address."));
+      toast.error("Enter a valid email address.");
       return;
     }
 
@@ -62,12 +69,39 @@ export default function SignUpPage() {
       return;
     }
 
-    // Persist the new account in local storage and sign the user in immediately.
-    const user = registerUser(normalizedName, form.email, form.password);
-    saveAuthSession(user);
-    dispatch(login(user));
-    toast.success("Account created successfully.");
-    router.replace("/");
+    try {
+      await registerUser(normalizedName, form.email, form.password);
+      dispatch(setSignupError(""));
+      toast.success("Account created successfully.");
+      router.replace("/login");
+    } catch (error) {
+      const code = (error as { code?: string })?.code;
+
+      if (code === "auth/invalid-email") {
+        dispatch(setSignupError("Enter a valid email address."));
+        toast.error("Enter a valid email address.");
+        return;
+      }
+
+      if (code === "auth/email-already-in-use") {
+        dispatch(setSignupError("That email is already in use."));
+        toast.error("That email is already in use.");
+        return;
+      }
+
+      if (code === "auth/weak-password") {
+        dispatch(setSignupError("Choose a stronger password."));
+        toast.error("Choose a stronger password.");
+        return;
+      }
+
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to create your account right now.";
+      dispatch(setSignupError(message));
+      toast.error(message);
+    }
   };
 
   return (
@@ -90,7 +124,6 @@ export default function SignUpPage() {
             className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
             value={form.name ?? ""}
             onChange={(event) => dispatch(setSignupName(event.target.value))}
-            required
           />
         </div>
 
@@ -102,7 +135,6 @@ export default function SignUpPage() {
             className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
             value={form.email}
             onChange={(event) => dispatch(setSignupEmail(event.target.value))}
-            required
           />
         </div>
 
@@ -116,8 +148,9 @@ export default function SignUpPage() {
               placeholder="At least 8 characters"
               className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8] pr-11"
               value={form.password}
-              onChange={(event) => dispatch(setSignupPassword(event.target.value))}
-              required
+              onChange={(event) =>
+                dispatch(setSignupPassword(event.target.value))
+              }
             />
             <button
               type="button"

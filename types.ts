@@ -67,6 +67,7 @@ export type PersonAvatarProps = {
   priority?: boolean;
 };
 export type AuthUser = {
+  uid: string;
   name: string;
   email: string;
 };

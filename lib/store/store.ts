@@ -1,6 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
 
-import { loadAuthSession } from "@/lib/auth";
 import {
   defaultForm,
   defaultPotForm,
@@ -20,7 +19,6 @@ import potsReducer from "./features/pots/potsSlice";
 import uiReducer from "./features/ui/uiSlice";
 
 export const makeStore = () => {
-  const session = loadAuthSession();
   const persistedState = loadPersistedAppState();
 
   const preloadedState: Record<string, unknown> = {
@@ -62,13 +60,6 @@ export const makeStore = () => {
         persistedState?.ui?.recurringBillsSearchTerm ?? "",
     },
   };
-
-  if (session) {
-    preloadedState.auth = {
-      isAuthenticated: true,
-      user: session,
-    };
-  }
 
   return configureStore({
     preloadedState: Object.keys(preloadedState).length

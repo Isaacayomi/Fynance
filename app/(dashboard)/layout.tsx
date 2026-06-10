@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { clearAuthSession } from "@/lib/auth";
+import { logoutUser } from "@/lib/auth";
 
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { logout } from "@/lib/store/features/auth/authSlice";
@@ -32,11 +32,17 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }, [isAuthenticated, router]);
 
   const handleLogout = () => {
-    // Clear the saved session before resetting auth state.
-    clearAuthSession();
-    dispatch(logout());
-    toast.success("Signed out.");
-    router.replace("/login");
+    logoutUser()
+      .then(() => {
+        dispatch(logout());
+        toast.success("Signed out.");
+        router.replace("/login");
+      })
+      .catch((error) => {
+        const message =
+          error instanceof Error ? error.message : "Unable to sign out.";
+        toast.error(message);
+      });
   };
 
   if (!isAuthenticated) {
