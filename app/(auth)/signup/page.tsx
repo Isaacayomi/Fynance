@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 
 import { Eye, EyeOff } from "@/components/icons";
@@ -13,11 +13,17 @@ import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import {
   resetSignupForm,
   setSignupEmail,
-  setSignupError,
   setSignupName,
   setSignupPassword,
   setSignupShowPassword,
 } from "@/lib/store/features/ui/uiSlice";
+
+type SignupFieldErrors = {
+  name?: string;
+  email?: string;
+  password?: string;
+  form?: string;
+};
 
 function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -29,10 +35,13 @@ export default function SignUpPage() {
   const showPassword = useAppSelector((state) => state.ui.signupShowPassword);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const form = useAppSelector((state) => state.ui.signupForm);
+  const [fieldErrors, setFieldErrors] = useState<SignupFieldErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     dispatch(resetSignupForm());
     dispatch(setSignupShowPassword(false));
+    setFieldErrors({});
 
     if (isAuthenticated) {
       router.replace("/");
@@ -41,57 +50,57 @@ export default function SignUpPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    dispatch(setSignupError(""));
+    const nextErrors: SignupFieldErrors = {};
 
     const normalizedName = form.name?.trim() ?? "";
 
     if (normalizedName.length < 2) {
-      dispatch(setSignupError("Please enter your full name."));
-      toast.error("Please enter your full name.");
-      return;
+      nextErrors.name = "Please enter your full name.";
     }
 
     if (!form.email.trim()) {
-      dispatch(setSignupError("Email is required."));
-      toast.error("Email is required.");
-      return;
-    }
-
-    if (!isValidEmail(form.email)) {
-      dispatch(setSignupError("Enter a valid email address."));
-      toast.error("Enter a valid email address.");
-      return;
+      nextErrors.email = "Email is required.";
+    } else if (!isValidEmail(form.email)) {
+      nextErrors.email = "Enter a valid email address.";
     }
 
     if (form.password.length < 8) {
-      dispatch(setSignupError("Password must be at least 8 characters."));
-      toast.error("Password must be at least 8 characters.");
+      nextErrors.password = "Password must be at least 8 characters.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
       await registerUser(normalizedName, form.email, form.password);
-      dispatch(setSignupError(""));
+      setFieldErrors({});
       toast.success("Account created successfully.");
       router.replace("/login");
     } catch (error) {
       const code = (error as { code?: string })?.code;
 
       if (code === "auth/invalid-email") {
-        dispatch(setSignupError("Enter a valid email address."));
-        toast.error("Enter a valid email address.");
+        setFieldErrors({
+          email: "Enter a valid email address.",
+        });
         return;
       }
 
       if (code === "auth/email-already-in-use") {
-        dispatch(setSignupError("That email is already in use."));
-        toast.error("That email is already in use.");
+        setFieldErrors({
+          email: "That email is already in use.",
+        });
         return;
       }
 
       if (code === "auth/weak-password") {
-        dispatch(setSignupError("Choose a stronger password."));
-        toast.error("Choose a stronger password.");
+        setFieldErrors({
+          password: "Choose a stronger password.",
+        });
         return;
       }
 
@@ -99,8 +108,10 @@ export default function SignUpPage() {
         error instanceof Error
           ? error.message
           : "Unable to create your account right now.";
-      dispatch(setSignupError(message));
+      setFieldErrors({ form: message });
       toast.error(message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -115,16 +126,33 @@ export default function SignUpPage() {
         </p>
       </div>
 
-      <form className="space-y-4" onSubmit={handleSubmit}>
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <div className="space-y-1">
           <label className="text-xs font-bold text-gray-500">Name</label>
           <Input
             type="text"
             placeholder="e.g. John Doe"
-            className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
+            className={`h-12 rounded-[20px] bg-[#FCFAF8] ${
+              fieldErrors.name
+                ? "border-(--color-accent-red)"
+                : "border-[#E7E0D8]"
+            }`}
             value={form.name ?? ""}
-            onChange={(event) => dispatch(setSignupName(event.target.value))}
+            onChange={(event) => {
+              dispatch(setSignupName(event.target.value));
+              setFieldErrors((current) => ({
+                ...current,
+                name: undefined,
+                form: undefined,
+              }));
+            }}
+            aria-invalid={Boolean(fieldErrors.name)}
           />
+          {fieldErrors.name ? (
+            <p className="text-xs text-(--color-accent-red)" role="alert">
+              {fieldErrors.name}
+            </p>
+          ) : null}
         </div>
 
         <div className="space-y-1">
@@ -132,10 +160,27 @@ export default function SignUpPage() {
           <Input
             type="email"
             placeholder="e.g. johndoe@gmail.com"
-            className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
+            className={`h-12 rounded-[20px] bg-[#FCFAF8] ${
+              fieldErrors.email
+                ? "border-(--color-accent-red)"
+                : "border-[#E7E0D8]"
+            }`}
             value={form.email}
-            onChange={(event) => dispatch(setSignupEmail(event.target.value))}
+            onChange={(event) => {
+              dispatch(setSignupEmail(event.target.value));
+              setFieldErrors((current) => ({
+                ...current,
+                email: undefined,
+                form: undefined,
+              }));
+            }}
+            aria-invalid={Boolean(fieldErrors.email)}
           />
+          {fieldErrors.email ? (
+            <p className="text-xs text-(--color-accent-red)" role="alert">
+              {fieldErrors.email}
+            </p>
+          ) : null}
         </div>
 
         <div className="relative space-y-1">
@@ -146,11 +191,21 @@ export default function SignUpPage() {
             <Input
               type={showPassword ? "text" : "password"}
               placeholder="At least 8 characters"
-              className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8] pr-11"
+              className={`h-12 rounded-[20px] bg-[#FCFAF8] pr-11 ${
+                fieldErrors.password
+                  ? "border-(--color-accent-red)"
+                  : "border-[#E7E0D8]"
+              }`}
               value={form.password}
-              onChange={(event) =>
-                dispatch(setSignupPassword(event.target.value))
-              }
+              onChange={(event) => {
+                dispatch(setSignupPassword(event.target.value));
+                setFieldErrors((current) => ({
+                  ...current,
+                  password: undefined,
+                  form: undefined,
+                }));
+              }}
+              aria-invalid={Boolean(fieldErrors.password)}
             />
             <button
               type="button"
@@ -164,16 +219,32 @@ export default function SignUpPage() {
           <p className="text-xs text-gray-500">
             Password must be at least 8 characters
           </p>
+          {fieldErrors.password ? (
+            <p className="text-xs text-(--color-accent-red)" role="alert">
+              {fieldErrors.password}
+            </p>
+          ) : null}
         </div>
 
-        {form.error ? (
+        {fieldErrors.form ? (
           <p className="text-xs text-(--color-accent-red)" role="alert">
-            {form.error}
+            {fieldErrors.form}
           </p>
         ) : null}
 
-        <Button className="h-12 w-full rounded-[20px]" type="submit">
-          Create Account
+        <Button
+          className="h-12 w-full rounded-[20px]"
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <span className="inline-flex items-center gap-2">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              Creating account
+            </span>
+          ) : (
+            "Create Account"
+          )}
         </Button>
       </form>
 

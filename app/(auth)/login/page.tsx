@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
 
 import { Eye, EyeOff } from "@/components/icons";
@@ -19,6 +19,12 @@ import {
   setLoginShowPassword,
 } from "@/lib/store/features/ui/uiSlice";
 
+type LoginFieldErrors = {
+  email?: string;
+  password?: string;
+  form?: string;
+};
+
 function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
@@ -29,10 +35,13 @@ export default function LoginPage() {
   const showPassword = useAppSelector((state) => state.ui.loginShowPassword);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const form = useAppSelector((state) => state.ui.loginForm);
+  const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     dispatch(resetLoginForm());
     dispatch(setLoginShowPassword(false));
+    setFieldErrors({});
 
     if (isAuthenticated) {
       router.replace("/");
@@ -41,37 +50,38 @@ export default function LoginPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    dispatch(setLoginError(""));
+    const nextErrors: LoginFieldErrors = {};
 
     if (!form.email.trim()) {
-      dispatch(setLoginError("Email is required."));
-      toast.error("Email is required.");
-      return;
-    }
-
-    if (!isValidEmail(form.email)) {
-      dispatch(setLoginError("Enter a valid email address."));
-      toast.error("Enter a valid email address.");
-      return;
+      nextErrors.email = "Email is required.";
+    } else if (!isValidEmail(form.email)) {
+      nextErrors.email = "Enter a valid email address.";
     }
 
     if (!form.password.trim()) {
-      dispatch(setLoginError("Password is required."));
-      toast.error("Password is required.");
+      nextErrors.password = "Password is required.";
+    }
+
+    if (nextErrors.email || nextErrors.password) {
+      setFieldErrors(nextErrors);
       return;
     }
+
+    setIsSubmitting(true);
 
     try {
       const user = await loginUser(form.email, form.password);
       dispatch(login(user));
+      setFieldErrors({});
       toast.success("Logged in successfully.");
       router.replace("/");
     } catch (error) {
       const code = (error as { code?: string })?.code;
 
       if (code === "auth/invalid-email") {
-        dispatch(setLoginError("Enter a valid email address."));
-        toast.error("Enter a valid email address.");
+        setFieldErrors({
+          email: "Enter a valid email address.",
+        });
         return;
       }
 
@@ -80,10 +90,12 @@ export default function LoginPage() {
         code === "auth/user-not-found" ||
         code === "auth/wrong-password"
       ) {
-        const message =
+        const friendlyMessage =
           "We couldn’t find an account with those details. Please check your email and password, or create an account.";
-        dispatch(setLoginError(message));
-        toast.error(message);
+        setFieldErrors({
+          password: friendlyMessage,
+        });
+        toast.error(friendlyMessage);
         return;
       }
 
@@ -91,8 +103,10 @@ export default function LoginPage() {
         error instanceof Error
           ? error.message
           : "Unable to log in with those credentials.";
-      dispatch(setLoginError(message));
+      setFieldErrors({ form: message });
       toast.error(message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -107,17 +121,34 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <form className="space-y-4" onSubmit={handleSubmit}>
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <div className="space-y-1">
           <label className="text-xs font-bold text-gray-500">Email</label>
           <Input
             type="email"
             placeholder="e.g. johndoe@gmail.com"
-            className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8]"
+            className={`h-12 rounded-[20px] bg-[#FCFAF8] ${
+              fieldErrors.email
+                ? "border-(--color-accent-red)"
+                : "border-[#E7E0D8]"
+            }`}
             autoComplete="email"
             value={form.email}
-            onChange={(event) => dispatch(setLoginEmail(event.target.value))}
+            onChange={(event) => {
+              dispatch(setLoginEmail(event.target.value));
+              setFieldErrors((current) => ({
+                ...current,
+                email: undefined,
+                form: undefined,
+              }));
+            }}
+            aria-invalid={Boolean(fieldErrors.email)}
           />
+          {fieldErrors.email ? (
+            <p className="text-xs text-(--color-accent-red)" role="alert">
+              {fieldErrors.email}
+            </p>
+          ) : null}
         </div>
 
         <div className="relative space-y-1">
@@ -125,12 +156,22 @@ export default function LoginPage() {
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
-              className="h-12 rounded-[20px] border-[#E7E0D8] bg-[#FCFAF8] pr-11"
+              className={`h-12 rounded-[20px] bg-[#FCFAF8] pr-11 ${
+                fieldErrors.password
+                  ? "border-(--color-accent-red)"
+                  : "border-[#E7E0D8]"
+              }`}
               autoComplete="current-password"
               value={form.password}
-              onChange={(event) =>
-                dispatch(setLoginPassword(event.target.value))
-              }
+              onChange={(event) => {
+                dispatch(setLoginPassword(event.target.value));
+                setFieldErrors((current) => ({
+                  ...current,
+                  password: undefined,
+                  form: undefined,
+                }));
+              }}
+              aria-invalid={Boolean(fieldErrors.password)}
             />
             <button
               type="button"
@@ -141,16 +182,32 @@ export default function LoginPage() {
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+          {fieldErrors.password ? (
+            <p className="text-xs text-(--color-accent-red)" role="alert">
+              {fieldErrors.password}
+            </p>
+          ) : null}
         </div>
 
-        {form.error ? (
+        {fieldErrors.form ? (
           <p className="text-xs text-(--color-accent-red)" role="alert">
-            {form.error}
+            {fieldErrors.form}
           </p>
         ) : null}
 
-        <Button className="h-12 w-full rounded-[20px]" type="submit">
-          Login
+        <Button
+          className="h-12 w-full rounded-[20px]"
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <span className="inline-flex items-center gap-2">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+              Signing in
+            </span>
+          ) : (
+            "Login"
+          )}
         </Button>
       </form>
 
