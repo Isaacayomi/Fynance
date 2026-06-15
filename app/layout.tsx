@@ -13,7 +13,7 @@ const publicSans = Public_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Personal Finance App",
+  title: "Fynance",
   description: "Keep track of your money and save for your future.",
 };
 

@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
             <div className="relative z-10 flex h-full flex-col p-10 text-white">
               <div className="text-[32px] font-bold tracking-tighter lowercase leading-none">
-                finance
+                Fynance
               </div>
 
               <div className="mt-auto">
@@ -36,7 +36,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
         <header className="flex items-center justify-center rounded-b-lg bg-(--color-primary-dark) py-6 lg:hidden">
           <div className="text-[32px] font-bold tracking-tighter lowercase leading-none text-white">
-            finance
+            Fynance
           </div>
         </header>
 

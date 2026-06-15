@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import toast from "react-hot-toast";
 
@@ -24,6 +24,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
   const isAuthReady = useAppSelector((state) => state.auth.isReady);
   const user = useAppSelector((state) => state.auth.user);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     if (isAuthReady && !isAuthenticated) {
@@ -33,6 +34,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }, [isAuthReady, isAuthenticated, router]);
 
   const handleLogout = () => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    setIsLoggingOut(true);
     logoutUser()
       .then(() => {
         dispatch(logout());
@@ -43,6 +49,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         const message =
           error instanceof Error ? error.message : "Unable to sign out.";
         toast.error(message);
+      })
+      .finally(() => {
+        setIsLoggingOut(false);
       });
   };
 
@@ -51,7 +60,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-(--color-beige-bg)">
         <div className="inline-flex items-center gap-3 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-(--color-primary-dark) shadow-sm">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-(--color-primary-dark)/20 border-t-(--color-primary-dark)" />
-          Checking your session...
+          Loading ...
         </div>
       </div>
     );
@@ -70,7 +79,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         )}
       >
         <div className="p-8 text-2xl font-bold tracking-tighter text-white">
-          {isMinimized ? "f" : "finance"}
+          {isMinimized ? "f" : "fynance"}
         </div>
 
         <nav className="mt-6 flex-1 space-y-1 px-4">
@@ -114,7 +123,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               </p>
               <p
                 className="mt-1 max-w-full truncate font-semibold"
-                title={user?.email ?? "demo@finance.app"}
+                title={user?.email ?? "demo@fynance.app"}
               >
                 {user?.name ?? "Demo User"}
               </p>
@@ -127,18 +136,29 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               variant="outline"
               onClick={handleLogout}
               className="mb-3 w-full border-white/10 bg-white/5 text-white hover:bg-white/10 hover:text-white"
+              disabled={isLoggingOut}
             >
-              Sign Out
+              {isLoggingOut ? (
+                <span className="inline-flex items-center gap-2">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  Signing out
+                </span>
+              ) : (
+                "Sign Out"
+              )}
             </Button>
           ) : (
-            <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={handleLogout}
-              className="mb-3 flex w-full items-center justify-center rounded-xl px-4 py-4 text-gray-400 transition-colors hover:text-white"
-              aria-label="Sign out"
+              className="mb-3 w-full justify-center rounded-xl px-4 py-4 text-gray-400 hover:bg-white/10 hover:text-white"
+              disabled={isLoggingOut}
+              loading={isLoggingOut}
+              loadingLabel="Out"
             >
-              <span className="text-sm font-semibold">Out</span>
-            </button>
+              Out
+            </Button>
           )}
 
           <button
