@@ -44,7 +44,7 @@ export type Bill = {
   name: string;
   date: string;
   amount: number;
-  status: "paid" | "due-soon" | "upcoming";
+  status: "paid" | "due" | "upcoming";
 };
 
 export type IconProps = React.SVGProps<SVGSVGElement>;

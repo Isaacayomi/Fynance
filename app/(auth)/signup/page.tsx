@@ -41,7 +41,6 @@ export default function SignUpPage() {
   useEffect(() => {
     dispatch(resetSignupForm());
     dispatch(setSignupShowPassword(false));
-    setFieldErrors({});
 
     if (isAuthenticated) {
       router.replace("/");
@@ -237,15 +236,10 @@ export default function SignUpPage() {
           className="h-12 w-full rounded-[20px]"
           type="submit"
           disabled={isSubmitting}
+          loading={isSubmitting}
+          loadingLabel="Creating account"
         >
-          {isSubmitting ? (
-            <span className="inline-flex items-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              Creating account
-            </span>
-          ) : (
-            "Create Account"
-          )}
+          Create Account
         </Button>
       </form>
 

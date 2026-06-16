@@ -6,14 +6,14 @@ import {
   getTransactions,
   updatePot,
 } from "@/lib/firestore";
-import { defaultPotForm, initialPots } from "@/lib/constant";
+import { defaultPotForm } from "@/lib/constant";
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { setLedgerState } from "@/lib/store/features/finance/financeSlice";
 import type { RootState } from "@/lib/store/store";
 import { Pot, PotsState } from "@/types";
 
 const initialState: PotsState = {
-  items: [...initialPots],
+  items: [],
   modal: null,
   form: { ...defaultPotForm },
   amount: "",
@@ -260,7 +260,7 @@ export const potsSlice = createSlice({
     },
     resetPotsState() {
       return {
-        items: [...initialPots],
+        items: [],
         modal: null,
         form: { ...defaultPotForm },
         amount: "",
@@ -311,6 +311,6 @@ export const {
   submitPot: submitPotItem,
 } = potsSlice.actions;
 
-export { defaultPotForm, initialPots };
+export { defaultPotForm };
 
 export default potsSlice.reducer;

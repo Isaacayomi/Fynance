@@ -4,13 +4,13 @@ import {
   getBudgets,
   updateBudget,
 } from "@/lib/firestore";
-import { defaultForm, initialBudgets } from "@/lib/constant";
+import { defaultForm } from "@/lib/constant";
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from "@/lib/store/store";
 import { Budget, BudgetsState } from "@/types";
 
 const initialState: BudgetsState = {
-  items: [...initialBudgets],
+  items: [],
   modal: null,
   form: { ...defaultForm },
   amount: "",
@@ -200,7 +200,7 @@ export const budgetsSlice = createSlice({
     },
     resetBudgetsState() {
       return {
-        items: [...initialBudgets],
+        items: [],
         modal: null,
         form: { ...defaultForm },
         amount: "",
@@ -251,6 +251,6 @@ export const {
   submitBudget: submitBudgetItem,
 } = budgetsSlice.actions;
 
-export { defaultForm as defaultBudgetForm, initialBudgets };
+export { defaultForm as defaultBudgetForm };
 
 export default budgetsSlice.reducer;

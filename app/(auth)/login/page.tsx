@@ -14,7 +14,6 @@ import { login } from "@/lib/store/features/auth/authSlice";
 import {
   resetLoginForm,
   setLoginEmail,
-  setLoginError,
   setLoginPassword,
   setLoginShowPassword,
 } from "@/lib/store/features/ui/uiSlice";
@@ -41,7 +40,6 @@ export default function LoginPage() {
   useEffect(() => {
     dispatch(resetLoginForm());
     dispatch(setLoginShowPassword(false));
-    setFieldErrors({});
 
     if (isAuthenticated) {
       router.replace("/");
@@ -200,15 +198,10 @@ export default function LoginPage() {
           className="h-12 w-full rounded-[20px]"
           type="submit"
           disabled={isSubmitting}
+          loading={isSubmitting}
+          loadingLabel="Signing in"
         >
-          {isSubmitting ? (
-            <span className="inline-flex items-center gap-2">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-              Signing in
-            </span>
-          ) : (
-            "Login"
-          )}
+          Login
         </Button>
       </form>
 

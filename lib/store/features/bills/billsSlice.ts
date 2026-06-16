@@ -6,12 +6,11 @@ import {
 } from "@/lib/firestore";
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { setLedgerState } from "@/lib/store/features/finance/financeSlice";
-import { initialBills } from "@/lib/constant";
 import type { RootState } from "@/lib/store/store";
 import type { Bill, BillsState, Transaction } from "@/types";
 
 const initialState: BillsState = {
-  items: [...initialBills],
+  items: [],
 };
 
 export const fetchBills = createAsyncThunk<
@@ -71,7 +70,7 @@ export const billsSlice = createSlice({
     },
     resetBillsState() {
       return {
-        items: [...initialBills],
+        items: [],
       };
     },
     setBills(state, action: PayloadAction<Bill[]>) {

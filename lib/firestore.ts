@@ -61,13 +61,15 @@ function mapBill(id: string, data: FirestoreBill): Bill {
   const numericId = Number.isNaN(Number(data.id))
     ? Number(id)
     : Number(data.id);
+  const status =
+    data.status === "paid" || data.status === "upcoming" ? data.status : "due";
 
   return {
     id: Number.isNaN(numericId) ? Date.now() : numericId,
     name: data.name,
     date: data.date,
     amount: data.amount,
-    status: data.status,
+    status,
   };
 }
 
