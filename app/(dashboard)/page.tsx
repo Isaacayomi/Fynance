@@ -8,7 +8,7 @@ import { PieShape } from "@/components/charts/pie-shape";
 import { PieTooltip } from "@/components/charts/pie-tooltip";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { useAppSelector } from "@/lib/store/hooks";
-import { formatCurrency } from "@/lib/utils";
+import { formatCompactCurrency, formatCurrency } from "@/lib/utils";
 
 export default function OverviewPage() {
   const budgets = useAppSelector((state) => state.budgets.items);
@@ -22,7 +22,10 @@ export default function OverviewPage() {
   }));
 
   const totalSpent = budgetChartData.reduce((acc, curr) => acc + curr.value, 0);
-  const totalLimit = budgetChartData.reduce((acc, curr) => acc + curr.maximum, 0);
+  const totalLimit = budgetChartData.reduce(
+    (acc, curr) => acc + curr.maximum,
+    0,
+  );
   const totalSaved = pots.reduce((acc, curr) => acc + curr.saved, 0);
 
   const totalIncome = finance.transactions
@@ -31,8 +34,7 @@ export default function OverviewPage() {
   const totalExpenses = finance.transactions
     .filter((transaction) => !transaction.isPositive)
     .reduce((acc, transaction) => acc + transaction.amount, 0);
-  const currentBalance =
-    finance.openingBalance + totalIncome - totalExpenses;
+  const currentBalance = finance.openingBalance + totalIncome - totalExpenses;
 
   const recentTransactions = finance.transactions.slice(0, 5);
 
@@ -42,8 +44,8 @@ export default function OverviewPage() {
   const upcomingBills = bills
     .filter((bill) => bill.status === "upcoming")
     .reduce((acc, bill) => acc + bill.amount, 0);
-  const dueSoonBills = bills
-    .filter((bill) => bill.status === "due-soon")
+  const dueBills = bills
+    .filter((bill) => bill.status === "due")
     .reduce((acc, bill) => acc + bill.amount, 0);
 
   return (
@@ -102,9 +104,9 @@ export default function OverviewPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                {pots.slice(0, 4).map((pot) => (
+                {pots.slice(0, 4).map((pot, index) => (
                   <div
-                    key={pot.title}
+                    key={index}
                     className="flex flex-col gap-1 border-l-4 pl-3"
                     style={{ borderLeftColor: pot.color }}
                   >
@@ -196,17 +198,17 @@ export default function OverviewPage() {
                       shape={PieShape}
                     />
                   </PieChart>
-                ) : (
-                  null
-                )}
+                ) : null}
 
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center">
-                  <p className="text-3xl font-bold text-gray-900">
-                    {formatCurrency(totalSpent)}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    of {formatCurrency(totalLimit)} limit
-                  </p>
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
+                  <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
+                    <p className="text-2xl font-bold leading-none text-gray-900 sm:text-3xl">
+                      {formatCompactCurrency(totalSpent)}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-tight text-gray-500 sm:text-xs">
+                      of {formatCompactCurrency(totalLimit)} limit
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -259,10 +261,10 @@ export default function OverviewPage() {
               </div>
               <div className="flex justify-between rounded-lg border-l-4 border-l-(--color-accent-cyan) bg-(--color-beige-bg) p-4">
                 <span className="text-sm font-medium text-gray-600">
-                  Due Soon
+                  Due
                 </span>
                 <span className="text-sm font-bold text-gray-900">
-                  {formatCurrency(dueSoonBills)}
+                  {formatCurrency(dueBills)}
                 </span>
               </div>
             </div>

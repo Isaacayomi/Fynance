@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { MoreHorizontal } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,11 +34,16 @@ export default function PotsPage() {
   const potForm = useAppSelector((state) => state.pots.form);
   const amount = useAppSelector((state) => state.pots.amount);
   const finance = useAppSelector((state) => state.finance);
+  const [pendingAction, setPendingAction] = useState<
+    "create" | "money" | "delete" | null
+  >(null);
 
   const modalPot =
     modal && modal.type !== "create" && modal.type !== "delete"
       ? pots[modal.index]
       : null;
+
+  const isBusy = pendingAction !== null;
 
   const liveBalance =
     finance.openingBalance +
@@ -77,15 +83,21 @@ export default function PotsPage() {
         return;
       }
 
-      await dispatch(
-        adjustPotFunds({
-          userId,
-          direction: modal.type === "add" ? "add" : "withdraw",
-        }),
-      ).unwrap();
-      toast.success(
-        modal.type === "add" ? "Money added to pot." : "Money withdrawn.",
-      );
+      setPendingAction("money");
+
+      try {
+        await dispatch(
+          adjustPotFunds({
+            userId,
+            direction: modal.type === "add" ? "add" : "withdraw",
+          }),
+        ).unwrap();
+        toast.success(
+          modal.type === "add" ? "Money added to pot." : "Money withdrawn.",
+        );
+      } finally {
+        setPendingAction(null);
+      }
       return;
     }
 
@@ -106,8 +118,14 @@ export default function PotsPage() {
       return;
     }
 
-    await dispatch(persistPotChanges(userId)).unwrap();
-    toast.success(modal?.type === "edit" ? "Pot updated." : "Pot added.");
+    setPendingAction("create");
+
+    try {
+      await dispatch(persistPotChanges(userId)).unwrap();
+      toast.success(modal?.type === "edit" ? "Pot updated." : "Pot added.");
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   const handleDeletePot = async () => {
@@ -117,19 +135,27 @@ export default function PotsPage() {
       return;
     }
 
-    await dispatch(removePotFromFirestore(userId)).unwrap();
-    toast.success("Pot deleted.");
+    setPendingAction("delete");
+
+    try {
+      await dispatch(removePotFromFirestore(userId)).unwrap();
+      toast.success("Pot deleted.");
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   const footer =
     modal?.type === "delete" ? (
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={() => dispatch(closePotsModal())}>
+        <Button variant="outline" onClick={() => dispatch(closePotsModal())} disabled={isBusy}>
           Cancel
         </Button>
         <Button
           onClick={handleDeletePot}
           className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
+          loading={pendingAction === "delete"}
+          loadingLabel="Delete Pot"
         >
           Delete Pot
         </Button>
@@ -139,6 +165,7 @@ export default function PotsPage() {
         <Button
           variant="outline"
           onClick={() => dispatch(openEditPotModal(modal.index))}
+          disabled={isBusy}
         >
           Edit Pot
         </Button>
@@ -146,16 +173,29 @@ export default function PotsPage() {
           variant="outline"
           onClick={() => dispatch(openDeletePotModal())}
           className="border-[rgba(201,71,54,0.24)] bg-(--color-accent-red) hover:bg-[rgba(201,71,54,0.08)]"
+          disabled={isBusy}
         >
           Delete Pot
         </Button>
       </div>
     ) : modal ? (
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={() => dispatch(closePotsModal())}>
+        <Button variant="outline" onClick={() => dispatch(closePotsModal())} disabled={isBusy}>
           Cancel
         </Button>
-        <Button onClick={handleSubmitPot}>
+        <Button
+          onClick={handleSubmitPot}
+          loading={pendingAction === "money" || pendingAction === "create"}
+          loadingLabel={
+            modal.type === "create"
+              ? "Add Pot"
+              : modal.type === "edit"
+                ? "Save Changes"
+                : modal.type === "add"
+                  ? "Confirm Addition"
+                  : "Confirm Withdrawal"
+          }
+        >
           {modal.type === "create"
             ? "Add Pot"
             : modal.type === "edit"
@@ -171,7 +211,7 @@ export default function PotsPage() {
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Pots</h1>
-        <Button onClick={() => dispatch(openCreatePotModal())} className="px-5">
+        <Button onClick={() => dispatch(openCreatePotModal())} className="px-5" disabled={isBusy}>
           + Add New Pot
         </Button>
       </div>
@@ -204,6 +244,7 @@ export default function PotsPage() {
                   className="text-gray-400 transition-colors hover:text-gray-600"
                   aria-label={`View actions for ${pot.title}`}
                   onClick={() => dispatch(openPotMenuModal(index))}
+                  disabled={isBusy}
                 >
                   <MoreHorizontal size={20} />
                 </button>
@@ -241,14 +282,16 @@ export default function PotsPage() {
                 <button
                   type="button"
                   onClick={() => dispatch(openAddMoneyModal(index))}
-                  className="flex-1 rounded-[14px] bg-(--color-beige-bg) py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
+                  className="flex-1 rounded-[14px] bg-(--color-beige-bg) py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  disabled={isBusy}
                 >
                   + Add Money
                 </button>
                 <button
                   type="button"
                   onClick={() => dispatch(openWithdrawMoneyModal(index))}
-                  className="flex-1 rounded-[14px] bg-(--color-beige-bg) py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200"
+                  className="flex-1 rounded-[14px] bg-(--color-beige-bg) py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  disabled={isBusy}
                 >
                   Withdraw
                 </button>
@@ -303,6 +346,7 @@ export default function PotsPage() {
                 value={potForm.title}
                 onChange={(event) => dispatch(setPotTitle(event.target.value))}
                 placeholder="e.g. Vacation"
+                disabled={isBusy}
               />
             </div>
 
@@ -315,6 +359,7 @@ export default function PotsPage() {
                 onChange={(event) => dispatch(setPotTarget(event.target.value))}
                 inputMode="decimal"
                 placeholder="0.00"
+                disabled={isBusy}
               />
             </div>
 
@@ -336,6 +381,7 @@ export default function PotsPage() {
                           ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
                           : "border-gray-200 hover:border-gray-300",
                       )}
+                      disabled={isBusy}
                     >
                       <span
                         className="h-4 w-4 rounded-full"
@@ -410,6 +456,7 @@ export default function PotsPage() {
                 onChange={(event) => dispatch(setPotAmount(event.target.value))}
                 inputMode="decimal"
                 placeholder="0.00"
+                disabled={isBusy}
               />
             </div>
 

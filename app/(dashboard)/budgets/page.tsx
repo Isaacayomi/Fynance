@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Pie, PieChart, Tooltip } from "recharts";
 import toast from "react-hot-toast";
 
@@ -12,7 +13,7 @@ import { Modal } from "@/components/ui/modal";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
-import { formatCurrency } from "@/lib/utils";
+import { formatCompactCurrency, formatCurrency } from "@/lib/utils";
 import {
   adjustBudgetSpend,
   closeBudgetsModal,
@@ -36,6 +37,9 @@ export default function BudgetsPage() {
   const modal = useAppSelector((state) => state.budgets.modal);
   const form = useAppSelector((state) => state.budgets.form);
   const amount = useAppSelector((state) => state.budgets.amount);
+  const [pendingAction, setPendingAction] = useState<
+    "create" | "spend" | "delete" | null
+  >(null);
 
   const pieData = budgets.map((entry) => ({
     ...entry,
@@ -47,6 +51,8 @@ export default function BudgetsPage() {
     (acc, curr) => acc + curr.maximum,
     0,
   );
+
+  const isBusy = pendingAction !== null;
 
   const handleSubmitBudget = async () => {
     // Validate on the client before dispatching the reducer mutation.
@@ -67,8 +73,14 @@ export default function BudgetsPage() {
       return;
     }
 
-    await dispatch(persistBudgetChanges(userId)).unwrap();
-    toast.success(modal?.type === "edit" ? "Budget updated." : "Budget added.");
+    setPendingAction("create");
+
+    try {
+      await dispatch(persistBudgetChanges(userId)).unwrap();
+      toast.success(modal?.type === "edit" ? "Budget updated." : "Budget added.");
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   const handleDeleteBudget = async () => {
@@ -78,8 +90,14 @@ export default function BudgetsPage() {
       return;
     }
 
-    await dispatch(removeBudgetFromFirestore(userId)).unwrap();
-    toast.success("Budget deleted.");
+    setPendingAction("delete");
+
+    try {
+      await dispatch(removeBudgetFromFirestore(userId)).unwrap();
+      toast.success("Budget deleted.");
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   const handleSubmitBudgetSpend = async () => {
@@ -95,8 +113,14 @@ export default function BudgetsPage() {
       return;
     }
 
-    await dispatch(adjustBudgetSpend(userId)).unwrap();
-    toast.success("Budget spending updated.");
+    setPendingAction("spend");
+
+    try {
+      await dispatch(adjustBudgetSpend(userId)).unwrap();
+      toast.success("Budget spending updated.");
+    } finally {
+      setPendingAction(null);
+    }
   };
 
   return (
@@ -106,6 +130,7 @@ export default function BudgetsPage() {
         <Button
           onClick={() => dispatch(openCreateBudgetModal())}
           className="px-5"
+          disabled={isBusy}
         >
           + Add New Budget
         </Button>
@@ -130,13 +155,15 @@ export default function BudgetsPage() {
             ) : (
               null
             )}
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center flex-col gap-0.5">
-              <p className="text-3xl font-bold text-gray-900">
-                {formatCurrency(totalSpent)}
-              </p>
-              <p className="mt-1 text-sm text-gray-500">
-                of {formatCurrency(totalLimit)} limit
-              </p>
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
+              <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
+                <p className="text-2xl font-bold leading-none text-gray-900 sm:text-3xl">
+                  {formatCompactCurrency(totalSpent)}
+                </p>
+                <p className="mt-1 text-[11px] leading-tight text-gray-500 sm:text-xs">
+                  of {formatCompactCurrency(totalLimit)} limit
+                </p>
+              </div>
             </div>
           </div>
 
@@ -199,6 +226,7 @@ export default function BudgetsPage() {
                       variant="outline"
                       onClick={() => dispatch(openSpendModal(index))}
                       className="h-9 px-3 text-sm"
+                      disabled={isBusy}
                     >
                       + Spent
                     </Button>
@@ -207,6 +235,7 @@ export default function BudgetsPage() {
                       onClick={() => dispatch(openEditBudgetModal(index))}
                       className="text-gray-400 transition-colors hover:text-gray-600"
                       aria-label={`Edit ${budget.name} budget`}
+                      disabled={isBusy}
                     >
                       <MoreHorizontal size={20} />
                     </button>
@@ -313,12 +342,15 @@ export default function BudgetsPage() {
               <Button
                 variant="outline"
                 onClick={() => dispatch(closeBudgetsModal())}
+                disabled={isBusy}
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleDeleteBudget}
                 className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
+                loading={pendingAction === "delete"}
+                loadingLabel="Delete Budget"
               >
                 Delete Budget
               </Button>
@@ -328,10 +360,17 @@ export default function BudgetsPage() {
               <Button
                 variant="outline"
                 onClick={() => dispatch(closeBudgetsModal())}
+                disabled={isBusy}
               >
                 Cancel
               </Button>
-              <Button onClick={handleSubmitBudgetSpend}>Save Spend</Button>
+              <Button
+                onClick={handleSubmitBudgetSpend}
+                loading={pendingAction === "spend"}
+                loadingLabel="Save Spend"
+              >
+                Save Spend
+              </Button>
             </div>
           ) : (
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
@@ -342,6 +381,7 @@ export default function BudgetsPage() {
                   "text-left text-sm font-semibold text-(--color-accent-red) transition-colors hover:text-[#ad3d2f]",
                   modal?.type === "edit" ? "block" : "hidden",
                 )}
+                disabled={isBusy}
               >
                 Delete Budget
               </button>
@@ -349,10 +389,15 @@ export default function BudgetsPage() {
                 <Button
                   variant="outline"
                   onClick={() => dispatch(closeBudgetsModal())}
+                  disabled={isBusy}
                 >
                   Cancel
                 </Button>
-                <Button onClick={handleSubmitBudget}>
+                <Button
+                  onClick={handleSubmitBudget}
+                  loading={pendingAction === "create"}
+                  loadingLabel={modal?.type === "edit" ? "Save Changes" : "Add Budget"}
+                >
                   {modal?.type === "edit" ? "Save Changes" : "Add Budget"}
                 </Button>
               </div>
@@ -366,42 +411,45 @@ export default function BudgetsPage() {
               <label className="text-sm font-semibold text-gray-900">
                 Amount Spent
               </label>
-              <Input
-                value={amount}
-                onChange={(event) =>
-                  dispatch(setBudgetAmount(event.target.value))
-                }
-                inputMode="decimal"
-                placeholder="0.00"
-              />
-            </div>
-          ) : (
+                <Input
+                  value={amount}
+                  onChange={(event) =>
+                    dispatch(setBudgetAmount(event.target.value))
+                  }
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  disabled={isBusy}
+                />
+              </div>
+            ) : (
             <>
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-900">
                   Budget Name
                 </label>
-                <Input
-                  value={form.name}
-                  onChange={(event) =>
-                    dispatch(setBudgetName(event.target.value))
-                  }
-                  placeholder="e.g. Dining Out"
-                />
+                  <Input
+                    value={form.name}
+                    onChange={(event) =>
+                      dispatch(setBudgetName(event.target.value))
+                    }
+                    placeholder="e.g. Dining Out"
+                    disabled={isBusy}
+                  />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-900">
                   Maximum Spend
                 </label>
-                <Input
-                  value={form.maximum}
-                  onChange={(event) =>
-                    dispatch(setBudgetMaximum(event.target.value))
-                  }
-                  inputMode="decimal"
-                  placeholder="0.00"
-                />
+                  <Input
+                    value={form.maximum}
+                    onChange={(event) =>
+                      dispatch(setBudgetMaximum(event.target.value))
+                    }
+                    inputMode="decimal"
+                    placeholder="0.00"
+                    disabled={isBusy}
+                  />
               </div>
 
               <div className="space-y-2">
@@ -412,17 +460,18 @@ export default function BudgetsPage() {
                   {budgetColorOptions.map((color) => {
                     const isActive = form.color === color.value;
                     return (
-                      <button
-                        key={color.value}
-                        type="button"
-                        onClick={() => dispatch(setBudgetColor(color.value))}
-                        className={cn(
+                        <button
+                          key={color.value}
+                          type="button"
+                          onClick={() => dispatch(setBudgetColor(color.value))}
+                          className={cn(
                           "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
                           isActive
                             ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
                             : "border-gray-200 hover:border-gray-300",
-                        )}
-                      >
+                          )}
+                          disabled={isBusy}
+                        >
                         <span
                           className="h-4 w-4 rounded-full"
                           style={{ backgroundColor: color.value }}
