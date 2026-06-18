@@ -7,9 +7,11 @@ import {
   doc,
   getDocs,
   orderBy,
+  onSnapshot,
   query,
   setDoc,
   updateDoc,
+  type Unsubscribe,
 } from "firebase/firestore";
 
 type TimestampLike = Timestamp | null | undefined;
@@ -256,4 +258,64 @@ export function sortByCreatedAtDesc<T extends FirestoreMeta>(
   right: T,
 ) {
   return getMillis(right.createdAt) - getMillis(left.createdAt);
+}
+
+export function subscribeToTransactions(
+  userId: string,
+  callback: (transactions: Transaction[]) => void,
+): Unsubscribe {
+  return onSnapshot(
+    query(userCollection(userId, "transactions"), orderBy("createdAt", "desc")),
+    (snapshot) => {
+      callback(
+        snapshot.docs.map((entry) =>
+          mapTransaction(entry.id, entry.data() as FirestoreTransaction),
+        ),
+      );
+    },
+  );
+}
+
+export function subscribeToBudgets(
+  userId: string,
+  callback: (budgets: Budget[]) => void,
+): Unsubscribe {
+  return onSnapshot(
+    query(userCollection(userId, "budgets"), orderBy("createdAt", "desc")),
+    (snapshot) => {
+      callback(
+        snapshot.docs.map((entry) =>
+          mapBudget(entry.id, entry.data() as Budget),
+        ),
+      );
+    },
+  );
+}
+
+export function subscribeToPots(
+  userId: string,
+  callback: (pots: Pot[]) => void,
+): Unsubscribe {
+  return onSnapshot(
+    query(userCollection(userId, "pots"), orderBy("createdAt", "desc")),
+    (snapshot) => {
+      callback(snapshot.docs.map((entry) => mapPot(entry.id, entry.data() as Pot)));
+    },
+  );
+}
+
+export function subscribeToBills(
+  userId: string,
+  callback: (bills: Bill[]) => void,
+): Unsubscribe {
+  return onSnapshot(
+    query(userCollection(userId, "bills"), orderBy("id", "desc")),
+    (snapshot) => {
+      callback(
+        snapshot.docs.map((entry) =>
+          mapBill(entry.id, entry.data() as FirestoreBill),
+        ),
+      );
+    },
+  );
 }
