@@ -1,4 +1,4 @@
-import { db } from "@/lib/firebase";
+import { getFirestoreDb } from "@/lib/firebase";
 import type { Bill, Budget, Pot, Transaction } from "@/types";
 import {
   Timestamp,
@@ -39,7 +39,7 @@ function createDocumentId() {
 }
 
 function userCollection(userId: string, name: string) {
-  return collection(db, "users", requireUserId(userId), name);
+  return collection(getFirestoreDb(), "users", requireUserId(userId), name);
 }
 
 function getMillis(value: TimestampLike) {

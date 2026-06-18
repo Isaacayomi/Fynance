@@ -8,7 +8,7 @@ import {
   type User,
 } from "firebase/auth";
 
-import { auth } from "@/lib/firebase";
+import { getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 import type { AuthUser } from "@/types";
 
 function normalizeEmail(email: string) {
@@ -32,6 +32,7 @@ export async function registerUser(
   email: string,
   password: string,
 ): Promise<AuthUser> {
+  const auth = getFirebaseAuth();
   const normalizedName = name.trim();
   const normalizedEmail = normalizeEmail(email);
 
@@ -56,6 +57,7 @@ export async function loginUser(
   email: string,
   password: string,
 ): Promise<AuthUser> {
+  const auth = getFirebaseAuth();
   const credential = await signInWithEmailAndPassword(
     auth,
     normalizeEmail(email),
@@ -66,12 +68,19 @@ export async function loginUser(
 }
 
 export async function logoutUser() {
+  const auth = getFirebaseAuth();
   await signOut(auth);
 }
 
 export function onAuthChange(
   callback: (user: AuthUser | null) => void,
 ): Unsubscribe {
+  if (!isFirebaseConfigured()) {
+    return () => {};
+  }
+
+  const auth = getFirebaseAuth();
+
   return onAuthStateChanged(auth, (user) => {
     callback(user ? mapFirebaseUser(user) : null);
   });

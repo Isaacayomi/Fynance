@@ -1,4 +1,4 @@
-import { getApp, getApps, initializeApp } from "firebase/app";
+import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
@@ -11,7 +11,7 @@ type FirebaseConfig = {
   appId: string;
 };
 
-function getFirebaseConfig(): FirebaseConfig {
+function getFirebaseConfig(): FirebaseConfig | null {
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
   const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
@@ -32,9 +32,7 @@ function getFirebaseConfig(): FirebaseConfig {
     .map(([key]) => key);
 
   if (missingKeys.length > 0) {
-    throw new Error(
-      `Missing Firebase environment variables: ${missingKeys.join(", ")}`,
-    );
+    return null;
   }
 
   return {
@@ -48,9 +46,36 @@ function getFirebaseConfig(): FirebaseConfig {
 }
 
 const firebaseConfig = getFirebaseConfig();
+let firebaseApp: FirebaseApp | null = null;
 
-// Reuse the same Firebase app instance across hot reloads and route changes.
-export const app =
-  getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+function ensureFirebaseApp() {
+  if (!firebaseConfig) {
+    throw new Error(
+      "Firebase is not configured. Set the NEXT_PUBLIC_FIREBASE_* environment variables.",
+    );
+  }
+
+  if (firebaseApp) {
+    return firebaseApp;
+  }
+
+  // Reuse the same Firebase app instance across hot reloads and route changes.
+  firebaseApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+  return firebaseApp;
+}
+
+export function isFirebaseConfigured() {
+  return firebaseConfig !== null;
+}
+
+export function getFirebaseApp() {
+  return ensureFirebaseApp();
+}
+
+export function getFirebaseAuth() {
+  return getAuth(ensureFirebaseApp());
+}
+
+export function getFirestoreDb() {
+  return getFirestore(ensureFirebaseApp());
+}
