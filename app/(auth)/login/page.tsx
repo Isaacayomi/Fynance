@@ -89,7 +89,7 @@ export default function LoginPage() {
         code === "auth/wrong-password"
       ) {
         const friendlyMessage =
-          "We couldn’t find an account with those details. Please check your email and password, or create an account.";
+          "Invalid details. Please check your email and password, or create an account.";
         setFieldErrors({
           password: friendlyMessage,
         });

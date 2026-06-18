@@ -148,7 +148,11 @@ export default function PotsPage() {
   const footer =
     modal?.type === "delete" ? (
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={() => dispatch(closePotsModal())} disabled={isBusy}>
+        <Button
+          variant="outline"
+          onClick={() => dispatch(closePotsModal())}
+          disabled={isBusy}
+        >
           Cancel
         </Button>
         <Button
@@ -180,7 +184,11 @@ export default function PotsPage() {
       </div>
     ) : modal ? (
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button variant="outline" onClick={() => dispatch(closePotsModal())} disabled={isBusy}>
+        <Button
+          variant="outline"
+          onClick={() => dispatch(closePotsModal())}
+          disabled={isBusy}
+        >
           Cancel
         </Button>
         <Button
@@ -211,13 +219,43 @@ export default function PotsPage() {
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
         <h1 className="text-3xl font-bold text-gray-900">Pots</h1>
-        <Button onClick={() => dispatch(openCreatePotModal())} className="px-5" disabled={isBusy}>
+        <Button
+          onClick={() => dispatch(openCreatePotModal())}
+          className="px-5"
+          disabled={isBusy}
+        >
           + Add New Pot
         </Button>
       </div>
 
       {pots.length === 0 && (
-        <p className="flex items-center justify-center h-screen">No pots</p>
+        <div className="rounded-[20px] bg-white p-6 shadow-sm  max-w-[400px] w-full">
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="h-4 w-4 rounded-full bg-black" />
+              <h2 className="text-xl font-bold text-gray-900">
+                No Pot has Been Added Yet.
+              </h2>
+            </div>
+            <button
+              type="button"
+              className="text-gray-400 transition-colors hover:text-gray-600"
+              // aria-label={`View actions for ${pot.title}`}
+            ></button>
+          </div>
+
+          <div className="mb-4 flex items-end justify-between">
+            <p className="mb-1 text-sm font-medium text-gray-500">
+              Total Saved
+            </p>
+          </div>
+
+          <div className="mb-6 flex items-center justify-between">
+            <span className="text-xs font-medium text-gray-500">
+              No Target Yet.
+            </span>
+          </div>
+        </div>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
