@@ -76,6 +76,7 @@ export function onAuthChange(
   callback: (user: AuthUser | null) => void,
 ): Unsubscribe {
   if (!isFirebaseConfigured()) {
+    callback(null);
     return () => {};
   }
 
