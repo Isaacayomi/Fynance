@@ -51,6 +51,7 @@ export default function BudgetsPage() {
     (acc, curr) => acc + curr.maximum,
     0,
   );
+  const hasBudgetChartData = pieData.length > 0 && totalSpent > 0;
 
   const isBusy = pendingAction !== null;
 
@@ -139,7 +140,7 @@ export default function BudgetsPage() {
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="w-full rounded-[20px] bg-white p-6 shadow-sm lg:sticky lg:top-6 lg:w-[40%] lg:self-start">
           <div className="relative mb-6 flex h-64 items-center justify-center">
-            {totalSpent > 0 ? (
+            {hasBudgetChartData ? (
               <PieChart width={256} height={256}>
                 <Tooltip content={<PieTooltip />} cursor={false} />
                 <Pie
@@ -153,7 +154,16 @@ export default function BudgetsPage() {
                 />
               </PieChart>
             ) : (
-              null
+              <div className="flex h-[256px] w-[256px] items-center justify-center rounded-full border-8 border-dashed border-gray-200 bg-white/50 text-center">
+                <div>
+                  <p className="text-sm font-semibold text-gray-900">
+                    No budget data yet
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Add a budget to see the chart here.
+                  </p>
+                </div>
+              </div>
             )}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
               <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
@@ -200,10 +210,10 @@ export default function BudgetsPage() {
 
         <div className="w-full space-y-6 lg:w-[60%]">
           {budgets.map((budget, index) => {
-            const progressPercentage = Math.min(
-              (budget.value / budget.maximum) * 100,
-              100,
-            );
+            const progressPercentage =
+              budget.maximum > 0
+                ? Math.min((budget.value / budget.maximum) * 100, 100)
+                : 0;
 
             return (
               <div

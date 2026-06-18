@@ -273,6 +273,9 @@ export function subscribeToTransactions(
         ),
       );
     },
+    (error) => {
+      console.error("Failed to subscribe to transactions:", error);
+    },
   );
 }
 
@@ -289,6 +292,9 @@ export function subscribeToBudgets(
         ),
       );
     },
+    (error) => {
+      console.error("Failed to subscribe to budgets:", error);
+    },
   );
 }
 
@@ -300,6 +306,9 @@ export function subscribeToPots(
     query(userCollection(userId, "pots"), orderBy("createdAt", "desc")),
     (snapshot) => {
       callback(snapshot.docs.map((entry) => mapPot(entry.id, entry.data() as Pot)));
+    },
+    (error) => {
+      console.error("Failed to subscribe to pots:", error);
     },
   );
 }
@@ -316,6 +325,9 @@ export function subscribeToBills(
           mapBill(entry.id, entry.data() as FirestoreBill),
         ),
       );
+    },
+    (error) => {
+      console.error("Failed to subscribe to bills:", error);
     },
   );
 }

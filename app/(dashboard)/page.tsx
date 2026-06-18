@@ -26,6 +26,7 @@ export default function OverviewPage() {
     (acc, curr) => acc + curr.maximum,
     0,
   );
+  const hasBudgetChartData = budgetChartData.length > 0 && totalSpent > 0;
   const totalSaved = pots.reduce((acc, curr) => acc + curr.saved, 0);
 
   const totalIncome = finance.transactions
@@ -185,7 +186,7 @@ export default function OverviewPage() {
 
             <div className="flex items-center gap-6">
               <div className="relative flex h-64 w-1/2 items-center justify-center">
-                {totalSpent > 0 ? (
+                {hasBudgetChartData ? (
                   <PieChart width={256} height={256}>
                     <Tooltip content={<PieTooltip />} cursor={false} />
                     <Pie
@@ -198,7 +199,18 @@ export default function OverviewPage() {
                       shape={PieShape}
                     />
                   </PieChart>
-                ) : null}
+                ) : (
+                  <div className="flex h-[256px] w-[256px] items-center justify-center rounded-full border-8 border-dashed border-gray-200 bg-white/50 text-center">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900">
+                        No budget data yet
+                      </p>
+                      <p className="mt-1 text-xs text-gray-500">
+                        Add a budget to see the chart here.
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
                   <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
@@ -225,6 +237,14 @@ export default function OverviewPage() {
                     </span>
                   </div>
                 ))}
+                {budgetChartData.length === 0 ? (
+                  <div className="rounded-2xl bg-(--color-beige-bg) p-4">
+                    <p className="text-sm leading-6 text-[#696868]">
+                      Your budget summary will appear here once you add a
+                      budget.
+                    </p>
+                  </div>
+                ) : null}
               </div>
             </div>
           </section>
