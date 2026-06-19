@@ -29,6 +29,10 @@ function isValidEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
+function isValidName(value: string) {
+  return /^(?=.*\p{L})[\p{L}\s.'-]+$/u.test(value.trim());
+}
+
 export default function SignUpPage() {
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -52,14 +56,18 @@ export default function SignUpPage() {
     const nextErrors: SignupFieldErrors = {};
 
     const normalizedName = form.name?.trim() ?? "";
+    const normalizedEmail = form.email.trim();
 
     if (normalizedName.length < 2) {
       nextErrors.name = "Please enter your full name.";
+    } else if (!isValidName(normalizedName)) {
+      nextErrors.name =
+        "Name can only include letters, spaces, apostrophes, hyphens, and periods.";
     }
 
-    if (!form.email.trim()) {
+    if (!normalizedEmail) {
       nextErrors.email = "Email is required.";
-    } else if (!isValidEmail(form.email)) {
+    } else if (!isValidEmail(normalizedEmail)) {
       nextErrors.email = "Enter a valid email address.";
     }
 
@@ -75,7 +83,7 @@ export default function SignUpPage() {
     setIsSubmitting(true);
 
     try {
-      await registerUser(normalizedName, form.email, form.password);
+      await registerUser(normalizedName, normalizedEmail, form.password);
       await logoutUser();
       setFieldErrors({});
       toast.success("Account created successfully.");

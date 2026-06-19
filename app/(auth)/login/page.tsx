@@ -50,9 +50,11 @@ export default function LoginPage() {
     event.preventDefault();
     const nextErrors: LoginFieldErrors = {};
 
-    if (!form.email.trim()) {
+    const normalizedEmail = form.email.trim();
+
+    if (!normalizedEmail) {
       nextErrors.email = "Email is required.";
-    } else if (!isValidEmail(form.email)) {
+    } else if (!isValidEmail(normalizedEmail)) {
       nextErrors.email = "Enter a valid email address.";
     }
 
@@ -68,7 +70,7 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const user = await loginUser(form.email, form.password);
+      const user = await loginUser(normalizedEmail, form.password);
       dispatch(login(user));
       setFieldErrors({});
       toast.success("Logged in successfully.");
