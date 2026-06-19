@@ -155,26 +155,34 @@ export default function BudgetsPage() {
               </PieChart>
             ) : (
               <div className="flex h-[256px] w-[256px] items-center justify-center rounded-full border-8 border-dashed border-gray-200 bg-white/50 text-center">
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">
-                    No budget data yet
+                <div className="flex flex-col items-center gap-2 px-6">
+                  <p className="text-3xl font-bold tracking-tight text-gray-900">
+                    {formatCompactCurrency(totalSpent)}
                   </p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Add a budget to see the chart here.
-                  </p>
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900">
+                      No budget yet
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      Add a budget to see the chart here.
+                    </p>
+                  </div>
                 </div>
               </div>
             )}
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
-              <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
-                <p className="text-2xl font-bold leading-none text-gray-900 sm:text-3xl">
-                  {formatCompactCurrency(totalSpent)}
-                </p>
-                <p className="mt-1 text-[11px] leading-tight text-gray-500 sm:text-xs">
-                  of {formatCompactCurrency(totalLimit)} limit
-                </p>
+
+            {hasBudgetChartData ? (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
+                <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
+                  <p className="text-2xl font-bold leading-none text-gray-900 sm:text-3xl">
+                    {formatCompactCurrency(totalSpent)}
+                  </p>
+                  <p className="mt-1 text-[11px] leading-tight text-gray-500 sm:text-xs">
+                    of {formatCompactCurrency(totalLimit)} limit
+                  </p>
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
 
           <h2 className="mb-4 text-lg font-bold text-gray-900">
@@ -421,45 +429,45 @@ export default function BudgetsPage() {
               <label className="text-sm font-semibold text-gray-900">
                 Amount Spent
               </label>
-                <Input
-                  value={amount}
-                  onChange={(event) =>
-                    dispatch(setBudgetAmount(event.target.value))
-                  }
-                  inputMode="decimal"
-                  placeholder="0.00"
-                  disabled={isBusy}
-                />
-              </div>
-            ) : (
+              <Input
+                value={amount}
+                onChange={(event) =>
+                  dispatch(setBudgetAmount(event.target.value))
+                }
+                inputMode="decimal"
+                placeholder="0.00"
+                disabled={isBusy}
+              />
+            </div>
+          ) : (
             <>
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-900">
                   Budget Name
                 </label>
-                  <Input
-                    value={form.name}
-                    onChange={(event) =>
-                      dispatch(setBudgetName(event.target.value))
-                    }
-                    placeholder="e.g. Dining Out"
-                    disabled={isBusy}
-                  />
+                <Input
+                  value={form.name}
+                  onChange={(event) =>
+                    dispatch(setBudgetName(event.target.value))
+                  }
+                  placeholder="e.g. Dining Out"
+                  disabled={isBusy}
+                />
               </div>
 
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-900">
                   Maximum Spend
                 </label>
-                  <Input
-                    value={form.maximum}
-                    onChange={(event) =>
-                      dispatch(setBudgetMaximum(event.target.value))
-                    }
-                    inputMode="decimal"
-                    placeholder="0.00"
-                    disabled={isBusy}
-                  />
+                <Input
+                  value={form.maximum}
+                  onChange={(event) =>
+                    dispatch(setBudgetMaximum(event.target.value))
+                  }
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  disabled={isBusy}
+                />
               </div>
 
               <div className="space-y-2">
@@ -470,18 +478,18 @@ export default function BudgetsPage() {
                   {budgetColorOptions.map((color) => {
                     const isActive = form.color === color.value;
                     return (
-                        <button
-                          key={color.value}
-                          type="button"
-                          onClick={() => dispatch(setBudgetColor(color.value))}
-                          className={cn(
+                      <button
+                        key={color.value}
+                        type="button"
+                        onClick={() => dispatch(setBudgetColor(color.value))}
+                        className={cn(
                           "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
                           isActive
                             ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
                             : "border-gray-200 hover:border-gray-300",
-                          )}
-                          disabled={isBusy}
-                        >
+                        )}
+                        disabled={isBusy}
+                      >
                         <span
                           className="h-4 w-4 rounded-full"
                           style={{ backgroundColor: color.value }}

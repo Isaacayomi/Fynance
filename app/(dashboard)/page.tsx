@@ -201,27 +201,34 @@ export default function OverviewPage() {
                   </PieChart>
                 ) : (
                   <div className="flex h-[256px] w-[256px] items-center justify-center rounded-full border-8 border-dashed border-gray-200 bg-white/50 text-center">
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900">
-                        No budget data yet
+                    <div className="flex flex-col items-center gap-2 px-6">
+                      <p className="text-3xl font-bold tracking-tight text-gray-900">
+                        {formatCompactCurrency(totalSpent)}
                       </p>
-                      <p className="mt-1 text-xs text-gray-500">
-                        Add a budget to see the chart here.
-                      </p>
+                      <div>
+                        <p className="text-sm font-semibold text-gray-900">
+                          No budget yet
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500">
+                          Add a budget to see the chart here.
+                        </p>
+                      </div>
                     </div>
                   </div>
                 )}
 
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
-                  <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
-                    <p className="text-2xl font-bold leading-none text-gray-900 sm:text-3xl">
-                      {formatCompactCurrency(totalSpent)}
-                    </p>
-                    <p className="mt-1 text-[11px] leading-tight text-gray-500 sm:text-xs">
-                      of {formatCompactCurrency(totalLimit)} limit
-                    </p>
+                {hasBudgetChartData ? (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
+                    <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
+                      <p className="text-2xl font-bold leading-none text-gray-900 sm:text-3xl">
+                        {formatCompactCurrency(totalSpent)}
+                      </p>
+                      <p className="mt-1 text-[11px] leading-tight text-gray-500 sm:text-xs">
+                        of {formatCompactCurrency(totalLimit)} limit
+                      </p>
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </div>
 
               <div className="flex flex-col gap-4">
