@@ -228,37 +228,39 @@ export default function PotsPage() {
         </Button>
       </div>
 
-      {pots.length === 0 && (
-        <div className="rounded-[20px] bg-white p-6 shadow-sm  max-w-[400px] w-full">
-          <div className="mb-6 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="h-4 w-4 rounded-full bg-black" />
-              <h2 className="text-xl font-bold text-gray-900">
-                No Pot has Been Added Yet.
-              </h2>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {pots.length === 0 ? (
+          <div className="rounded-[20px] bg-white p-6 shadow-sm">
+            <div className="mb-6 flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="h-4 w-4 rounded-full bg-black" />
+                <h2 className="text-xl font-bold text-gray-900">
+                  No pot has been added yet.
+                </h2>
+              </div>
             </div>
-            <button
-              type="button"
-              className="text-gray-400 transition-colors hover:text-gray-600"
-              // aria-label={`View actions for ${pot.title}`}
-            ></button>
-          </div>
 
-          <div className="mb-4 flex items-end justify-between">
-            <p className="mb-1 text-sm font-medium text-gray-500">
-              Total Saved
+            <div className="mb-4 flex items-end justify-between">
+              <p className="mb-1 text-sm font-medium text-gray-500">
+                Total Saved
+              </p>
+              <p className="text-3xl font-bold tracking-tight text-gray-900">
+                {formatCurrency(0)}
+              </p>
+            </div>
+
+            <div className="mb-6 flex items-center justify-between">
+              <span className="text-xs font-medium text-gray-500">
+                No target yet.
+              </span>
+            </div>
+
+            <p className="text-sm leading-6 text-[#696868]">
+              Add your first pot to start setting aside money for a goal.
             </p>
           </div>
+        ) : null}
 
-          <div className="mb-6 flex items-center justify-between">
-            <span className="text-xs font-medium text-gray-500">
-              No Target Yet.
-            </span>
-          </div>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {pots.map((pot, index) => {
           const percentage = Math.min((pot.saved / pot.target) * 100, 100);
 
