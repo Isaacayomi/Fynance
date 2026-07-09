@@ -33,7 +33,7 @@ export function Modal({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.5)] px-4 py-6",
+        "fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 py-6",
         className,
       )}
       onMouseDown={() => onOpenChange(false)}
@@ -46,7 +46,7 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative w-full max-w-140 overflow-hidden rounded-3xl bg-white shadow-[0_24px_80px_rgba(0,0,0,0.22)]",
+          "relative w-full max-w-140 overflow-hidden rounded-3xl bg-(--color-surface) shadow-[0_24px_80px_rgba(0,0,0,0.22)]",
           panelClassName,
         )}
         onKeyDown={(event) => {
@@ -56,18 +56,18 @@ export function Modal({
         }}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[rgba(32,31,36,0.08)] px-6 py-5 sm:px-8">
+        <div className="flex items-start justify-between gap-4 border-b border-(--color-border-light) px-6 py-5 sm:px-8">
           <div className="space-y-1">
             <h2
               id={titleId}
-              className="text-[24px] font-bold leading-none tracking-[-0.04em] text-(--color-primary-dark)"
+              className="text-[24px] font-bold leading-none tracking-[-0.04em] text-(--color-text-primary)"
             >
               {title}
             </h2>
             {description ? (
               <p
                 id={descriptionId}
-                className="max-w-lg text-sm leading-6 text-[#696868]"
+                className="max-w-lg text-sm leading-6 text-(--color-text-secondary)"
               >
                 {description}
               </p>
@@ -76,7 +76,7 @@ export function Modal({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-[#6b6b6b] transition-colors hover:bg-(--color-beige-bg) hover:text-(--color-primary-dark)"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-(--color-text-muted) transition-colors hover:bg-(--color-surface-muted) hover:text-(--color-text-primary)"
             aria-label="Close dialog"
           >
             <X className="h-5 w-5" />
@@ -86,7 +86,7 @@ export function Modal({
         <div className="px-6 py-6 sm:px-8">{children}</div>
 
         {footer ? (
-          <div className="border-t border-[rgba(32,31,36,0.08)] px-6 py-5 sm:px-8">
+          <div className="border-t border-(--color-border-light) px-6 py-5 sm:px-8">
             {footer}
           </div>
         ) : null}

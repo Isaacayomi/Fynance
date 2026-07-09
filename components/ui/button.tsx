@@ -9,12 +9,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const buttonVariants = {
-  default: "bg-[var(--color-primary-dark)] text-white hover:bg-gray-800",
+  default: "bg-(--color-primary-dark) text-white hover:bg-gray-800",
   outline:
-    "border border-gray-200 bg-transparent text-gray-900 hover:bg-gray-100",
-  ghost: "hover:bg-gray-100 hover:text-gray-900",
-  secondary: "bg-gray-100 text-gray-900 hover:bg-gray-200",
-  link: "text-gray-900 underline-offset-4 hover:underline",
+    "border border-(--color-border) bg-transparent text-(--color-text-primary) hover:bg-(--color-surface-muted)",
+  ghost: "hover:bg-(--color-surface-muted) hover:text-(--color-text-primary)",
+  secondary: "bg-(--color-surface-muted) text-(--color-text-primary) hover:bg-(--color-border)",
+  link: "text-(--color-text-primary) underline-offset-4 hover:underline",
 } as const;
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
