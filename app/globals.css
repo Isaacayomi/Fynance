@@ -12,6 +12,17 @@
   --color-accent-navy: #626070;
   --color-accent-red: #C94736;
   --color-accent-purple: #AF81BA;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F8F4F0;
+  --color-text-primary: #201F24;
+  --color-text-secondary: #696868;
+  --color-text-muted: #6B7280;
+  --color-border: #E5E7EB;
+  --color-border-light: #F3F4F6;
+  --color-sidebar: #201F24;
+  --color-sidebar-text: #B3B3B3;
+  --color-sidebar-text-hover: #FFFFFF;
+  --color-overlay: rgba(0, 0, 0, 0.5);
   --font-sans: var(--font-public-sans);
 }
 
