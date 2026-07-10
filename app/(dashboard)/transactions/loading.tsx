@@ -20,7 +20,7 @@ export default function TransactionsLoading() {
           ))}
         </div>
 
-        <div className="mt-8 flex items-center justify-between border-t border-gray-100 pt-4">
+        <div className="mt-8 flex items-center justify-between border-t border-(--color-border-light) pt-4">
           <Skeleton className="h-10 w-24" />
           <div className="hidden gap-2 sm:flex">
             {[...Array(4)].map((_, index) => (
