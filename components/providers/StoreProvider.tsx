@@ -77,5 +77,9 @@ export default function StoreProvider({
     };
   }, [store]);
 
-  return <Provider store={store}>{children}</Provider>;
+  return (
+    <Provider store={store}>
+      {children}
+    </Provider>
+  );
 }

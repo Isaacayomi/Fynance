@@ -391,7 +391,7 @@ export default function RecurringBillsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-20 md:pb-6">
       <div className="mb-8 flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold text-gray-900">Recurring Bills</h1>
+        <h1 className="text-3xl font-bold text-(--color-text-primary)">Recurring Bills</h1>
         <Button onClick={openCreateModal} className="px-5" disabled={isBusy}>
           + Add New Bill
         </Button>
@@ -400,7 +400,7 @@ export default function RecurringBillsPage() {
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="w-full space-y-6 lg:w-1/3">
           <div className="flex items-center gap-4 rounded-xl bg-(--color-primary-dark) p-6 text-white shadow-sm">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-(--color-surface)/10">
               <svg
                 width="24"
                 height="24"
@@ -425,26 +425,26 @@ export default function RecurringBillsPage() {
             </div>
           </div>
 
-          <div className="rounded-xl bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-bold text-gray-900">Summary</h2>
+          <div className="rounded-xl bg-(--color-surface) p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-bold text-(--color-text-primary)">Summary</h2>
             <div className="space-y-4">
-              <div className="flex justify-between border-b border-gray-100 py-1 last:border-0">
-                <span className="text-sm font-medium text-gray-500">
+              <div className="flex justify-between border-b border-(--color-border-light) py-1 last:border-0">
+                <span className="text-sm font-medium text-(--color-text-muted)">
                   Paid Bills
                 </span>
-                <span className="text-sm font-bold text-gray-900">
+                <span className="text-sm font-bold text-(--color-text-primary)">
                   {formatCurrency(totalPaid)}
                 </span>
               </div>
-              <div className="flex justify-between border-b border-gray-100 py-1 last:border-0">
-                <span className="text-sm font-medium text-gray-500">
+              <div className="flex justify-between border-b border-(--color-border-light) py-1 last:border-0">
+                <span className="text-sm font-medium text-(--color-text-muted)">
                   Total Upcoming
                 </span>
-                <span className="text-sm font-bold text-gray-900">
+                <span className="text-sm font-bold text-(--color-text-primary)">
                   {formatCurrency(totalUpcoming)}
                 </span>
               </div>
-              <div className="flex justify-between border-b border-gray-100 py-1 last:border-0">
+              <div className="flex justify-between border-b border-(--color-border-light) py-1 last:border-0">
                 <span className="text-sm font-medium text-(--color-accent-red)">
                   Due
                 </span>
@@ -456,16 +456,16 @@ export default function RecurringBillsPage() {
           </div>
         </div>
 
-        <div className="w-full rounded-xl bg-white p-6 shadow-sm lg:w-2/3">
+        <div className="w-full rounded-xl bg-(--color-surface) p-6 shadow-sm lg:w-2/3">
           <div className="mb-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
             <div className="relative w-full sm:max-w-xs">
-              <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+              <span className="absolute inset-y-0 left-3 flex items-center text-(--color-text-muted)">
                 <Search size={18} />
               </span>
               <input
                 type="text"
                 placeholder="Search bills"
-                className="w-full rounded-lg border border-gray-200 py-2 pl-10 pr-4 text-sm focus:border-(--color-primary-dark) focus:outline-none focus:ring-1 focus:ring-(--color-primary-dark)"
+                className="w-full rounded-lg border border-(--color-border) py-2 pl-10 pr-4 text-sm focus:border-(--color-primary-dark) focus:outline-none focus:ring-1 focus:ring-(--color-primary-dark)"
                 value={searchTerm}
                 onChange={(event) =>
                   dispatch(setRecurringBillsSearchTerm(event.target.value))
@@ -475,12 +475,12 @@ export default function RecurringBillsPage() {
 
             <div className="flex w-full gap-4 sm:w-auto">
               <div className="relative flex-1 sm:flex-initial" ref={sortMenuRef}>
-                <span className="hidden text-sm text-gray-500 sm:inline">
+                <span className="hidden text-sm text-(--color-text-muted) sm:inline">
                   Sort by
                 </span>
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium sm:w-auto"
+                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-(--color-border) px-4 py-2 text-sm font-medium sm:w-auto"
                   onClick={() =>
                     setActiveMenu((current) =>
                       current === "sort" ? null : "sort",
@@ -490,20 +490,20 @@ export default function RecurringBillsPage() {
                   aria-expanded={activeMenu === "sort"}
                   disabled={isBusy}
                 >
-                  {sortLabel} <ChevronDown size={16} className="text-gray-500" />
+                  {sortLabel} <ChevronDown size={16} className="text-(--color-text-muted)" />
                 </button>
 
                 {activeMenu === "sort" ? (
-                  <div className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                  <div className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface) shadow-lg">
                     {SORT_OPTIONS.map((option) => (
                       <button
                         key={option.value}
                         type="button"
                         className={cn(
-                          "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50",
+                          "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-(--color-surface-muted)",
                           sortBy === option.value
-                            ? "bg-[rgba(39,124,120,0.08)] font-semibold text-(--color-primary-dark)"
-                            : "text-gray-700",
+                            ? "bg-(--color-accent-green)/10 font-semibold text-(--color-primary-dark)"
+                            : "text-(--color-text-secondary)",
                         )}
                         onClick={() => {
                           setSortBy(option.value);
@@ -518,12 +518,12 @@ export default function RecurringBillsPage() {
               </div>
 
               <div className="relative flex-1 sm:flex-initial" ref={filterMenuRef}>
-                <span className="hidden text-sm text-gray-500 sm:inline">
+                <span className="hidden text-sm text-(--color-text-muted) sm:inline">
                   Filter by
                 </span>
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium sm:w-auto"
+                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-(--color-border) px-4 py-2 text-sm font-medium sm:w-auto"
                   onClick={() =>
                     setActiveMenu((current) =>
                       current === "filter" ? null : "filter",
@@ -533,20 +533,20 @@ export default function RecurringBillsPage() {
                   aria-expanded={activeMenu === "filter"}
                   disabled={isBusy}
                 >
-                  {filterLabel} <ChevronDown size={16} className="text-gray-500" />
+                  {filterLabel} <ChevronDown size={16} className="text-(--color-text-muted)" />
                 </button>
 
                 {activeMenu === "filter" ? (
-                  <div className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                  <div className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface) shadow-lg">
                     {FILTER_OPTIONS.map((option) => (
                       <button
                         key={option.value}
                         type="button"
                         className={cn(
-                          "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50",
+                          "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-(--color-surface-muted)",
                           filterBy === option.value
-                            ? "bg-[rgba(39,124,120,0.08)] font-semibold text-(--color-primary-dark)"
-                            : "text-gray-700",
+                            ? "bg-(--color-accent-green)/10 font-semibold text-(--color-primary-dark)"
+                            : "text-(--color-text-secondary)",
                         )}
                         onClick={() => {
                           setFilterBy(option.value);
@@ -565,17 +565,17 @@ export default function RecurringBillsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200 text-left">
-                  <th className="w-2/5 pb-4 text-sm font-normal text-gray-500">
+                <tr className="border-b border-(--color-border) text-left">
+                  <th className="w-2/5 pb-4 text-sm font-normal text-(--color-text-muted)">
                     Bill Title
                   </th>
-                  <th className="w-1/5 pb-4 text-sm font-normal text-gray-500">
+                  <th className="w-1/5 pb-4 text-sm font-normal text-(--color-text-muted)">
                     Due Date
                   </th>
-                  <th className="w-1/5 pb-4 text-right text-sm font-normal text-gray-500">
+                  <th className="w-1/5 pb-4 text-right text-sm font-normal text-(--color-text-muted)">
                     Amount
                   </th>
-                  <th className="w-1/5 pb-4 text-right text-sm font-normal text-gray-500">
+                  <th className="w-1/5 pb-4 text-right text-sm font-normal text-(--color-text-muted)">
                     Action
                   </th>
                 </tr>
@@ -585,7 +585,7 @@ export default function RecurringBillsPage() {
                   filteredBills.map((bill) => (
                     <tr
                       key={bill.id}
-                      className="border-b border-gray-100 last:border-b-0"
+                      className="border-b border-(--color-border-light) last:border-b-0"
                     >
                       <td className="py-4">
                         <div className="flex items-center gap-3">
@@ -594,7 +594,7 @@ export default function RecurringBillsPage() {
                             size={40}
                             className="h-10 w-10 shrink-0"
                           />
-                          <span className="text-sm font-bold text-gray-900">
+                          <span className="text-sm font-bold text-(--color-text-primary)">
                             {bill.name}
                           </span>
                         </div>
@@ -602,7 +602,7 @@ export default function RecurringBillsPage() {
                       <td className="py-4">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`text-sm ${bill.status === "paid" ? "text-(--color-accent-green)" : bill.status === "due" ? "text-(--color-accent-red)" : "text-gray-900"}`}
+                            className={`text-sm ${bill.status === "paid" ? "text-(--color-accent-green)" : bill.status === "due" ? "text-(--color-accent-red)" : "text-(--color-text-primary)"}`}
                           >
                             {bill.status === "paid" ? (
                               <Check size={16} className="mr-1 inline" />
@@ -613,12 +613,12 @@ export default function RecurringBillsPage() {
                       </td>
                       <td className="py-4 text-right">
                         <span
-                          className={`text-sm font-bold ${bill.status === "due" ? "text-(--color-accent-red)" : "text-gray-900"}`}
+                          className={`text-sm font-bold ${bill.status === "due" ? "text-(--color-accent-red)" : "text-(--color-text-primary)"}`}
                         >
                           {formatCurrency(bill.amount)}
                         </span>
                         <div
-                          className={`mt-1 text-xs font-medium ${bill.status === "paid" ? "text-(--color-accent-green)" : bill.status === "due" ? "text-(--color-accent-red)" : "text-gray-500"}`}
+                          className={`mt-1 text-xs font-medium ${bill.status === "paid" ? "text-(--color-accent-green)" : bill.status === "due" ? "text-(--color-accent-red)" : "text-(--color-text-muted)"}`}
                         >
                           {bill.status === "paid"
                             ? "Paid"
@@ -656,7 +656,7 @@ export default function RecurringBillsPage() {
                   <tr>
                     <td
                       colSpan={4}
-                      className="py-12 text-center text-sm text-gray-500"
+                      className="py-12 text-center text-sm text-(--color-text-muted)"
                     >
                       No bills match your current search and filter.
                     </td>
@@ -685,7 +685,7 @@ export default function RecurringBillsPage() {
               </Button>
               <Button
                 onClick={handleDeleteBill}
-                className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
+                className="bg-(--color-accent-red) hover:bg-(--color-accent-red)/80"
                 loading={pendingAction === "delete"}
                 loadingLabel="Delete Bill"
               >
@@ -702,7 +702,7 @@ export default function RecurringBillsPage() {
                   }
                 }}
                 className={cn(
-                  "text-left text-sm font-semibold text-(--color-accent-red) transition-colors hover:text-[#ad3d2f]",
+                  "text-left text-sm font-semibold text-(--color-accent-red) transition-colors hover:brightness-75",
                   modal?.type === "edit" ? "block" : "hidden",
                 )}
                 disabled={isBusy}
@@ -729,37 +729,37 @@ export default function RecurringBillsPage() {
       >
         {modal?.type === "delete" && selectedBill ? (
           <div className="space-y-5">
-            <div className="rounded-[18px] bg-(--color-beige-bg) p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
+            <div className="rounded-[18px] bg-(--color-surface-muted) p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--color-text-muted)">
                 Bill
               </p>
               <div className="mt-2 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-lg font-bold text-(--color-text-primary)">
                     {selectedBill.name}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-(--color-text-muted)">
                     {selectedBill.date} - {selectedBillStatusLabel}
                   </p>
                 </div>
                 <div className="text-right">
                   <p
-                    className={`text-lg font-bold ${selectedBill.status === "due" ? "text-(--color-accent-red)" : "text-gray-900"}`}
+                    className={`text-lg font-bold ${selectedBill.status === "due" ? "text-(--color-accent-red)" : "text-(--color-text-primary)"}`}
                   >
                     {formatCurrency(selectedBill.amount)}
                   </p>
-                  <p className="text-xs text-gray-500">Recurring payment</p>
+                  <p className="text-xs text-(--color-text-muted)">Recurring payment</p>
                 </div>
               </div>
             </div>
-            <p className="text-sm leading-6 text-[#696868]">
+            <p className="text-sm leading-6 text-(--color-text-secondary)">
               This action will remove the bill from your dashboard and history.
             </p>
           </div>
         ) : modal?.type === "edit" ? (
           <div className="space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">Bill Name</label>
+              <label className="text-sm font-semibold text-(--color-text-primary)">Bill Name</label>
               <Input
                 value={form.name}
                 onChange={(event) =>
@@ -771,7 +771,7 @@ export default function RecurringBillsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">Due Date</label>
+              <label className="text-sm font-semibold text-(--color-text-primary)">Due Date</label>
               <Input
                 type="date"
                 value={form.date}
@@ -783,7 +783,7 @@ export default function RecurringBillsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">Amount</label>
+              <label className="text-sm font-semibold text-(--color-text-primary)">Amount</label>
               <Input
                 value={form.amount}
                 onChange={(event) =>
@@ -799,7 +799,7 @@ export default function RecurringBillsPage() {
         ) : modal?.type === "create" ? (
           <div className="space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">Bill Name</label>
+              <label className="text-sm font-semibold text-(--color-text-primary)">Bill Name</label>
               <Input
                 value={form.name}
                 onChange={(event) =>
@@ -811,7 +811,7 @@ export default function RecurringBillsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">Due Date</label>
+              <label className="text-sm font-semibold text-(--color-text-primary)">Due Date</label>
               <Input
                 type="date"
                 value={form.date}
@@ -823,7 +823,7 @@ export default function RecurringBillsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">Amount</label>
+              <label className="text-sm font-semibold text-(--color-text-primary)">Amount</label>
               <Input
                 value={form.amount}
                 onChange={(event) =>

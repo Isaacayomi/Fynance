@@ -26,7 +26,7 @@ type SignupFieldErrors = {
 };
 
 function isValidEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+  return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(value.trim());
 }
 
 function isValidName(value: string) {
@@ -129,21 +129,21 @@ export default function SignUpPage() {
         <h2 className="text-[32px] font-bold text-(--color-primary-dark)">
           Sign Up
         </h2>
-        <p className="text-sm leading-6 text-[#696868]">
+        <p className="text-sm leading-6 text-(--color-text-secondary)">
           Create your account to start using the app.
         </p>
       </div>
 
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-500">Name</label>
+          <label className="text-xs font-bold text-(--color-text-muted)">Name</label>
           <Input
             type="text"
             placeholder="e.g. John Doe"
-            className={`h-12 rounded-[20px] bg-[#FCFAF8] ${
+            className={`h-12 rounded-[20px] bg-(--color-surface-muted) ${
               fieldErrors.name
                 ? "border-(--color-accent-red)"
-                : "border-[#E7E0D8]"
+                : "border-(--color-border)"
             }`}
             value={form.name ?? ""}
             onChange={(event) => {
@@ -164,14 +164,14 @@ export default function SignUpPage() {
         </div>
 
         <div className="space-y-1">
-          <label className="text-xs font-bold text-gray-500">Email</label>
+          <label className="text-xs font-bold text-(--color-text-muted)">Email</label>
           <Input
             type="email"
             placeholder="e.g. johndoe@gmail.com"
-            className={`h-12 rounded-[20px] bg-[#FCFAF8] ${
+            className={`h-12 rounded-[20px] bg-(--color-surface-muted) ${
               fieldErrors.email
                 ? "border-(--color-accent-red)"
-                : "border-[#E7E0D8]"
+                : "border-(--color-border)"
             }`}
             value={form.email}
             onChange={(event) => {
@@ -192,17 +192,17 @@ export default function SignUpPage() {
         </div>
 
         <div className="relative space-y-1">
-          <label className="text-xs font-bold text-gray-500">
+          <label className="text-xs font-bold text-(--color-text-muted)">
             Create Password
           </label>
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
               placeholder="At least 8 characters"
-              className={`h-12 rounded-[20px] bg-[#FCFAF8] pr-11 ${
+              className={`h-12 rounded-[20px] bg-(--color-surface-muted) pr-11 ${
                 fieldErrors.password
                   ? "border-(--color-accent-red)"
-                  : "border-[#E7E0D8]"
+                  : "border-(--color-border)"
               }`}
               value={form.password}
               onChange={(event) => {
@@ -217,16 +217,13 @@ export default function SignUpPage() {
             />
             <button
               type="button"
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-(--color-text-muted)"
               onClick={() => dispatch(setSignupShowPassword(!showPassword))}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          <p className="text-xs text-gray-500">
-            Password must be at least 8 characters
-          </p>
           {fieldErrors.password ? (
             <p className="text-xs text-(--color-accent-red)" role="alert">
               {fieldErrors.password}
@@ -251,7 +248,7 @@ export default function SignUpPage() {
         </Button>
       </form>
 
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-(--color-text-muted)">
         Already have an account?{" "}
         <Link
           href="/login"

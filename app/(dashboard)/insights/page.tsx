@@ -182,49 +182,49 @@ export default function InsightsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 pb-20 md:pb-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-gray-900">Insights</h1>
-        <p className="max-w-2xl text-sm leading-6 text-[#696868]">
+        <h1 className="text-3xl font-bold text-(--color-text-primary)">Insights</h1>
+        <p className="max-w-2xl text-sm leading-6 text-(--color-text-secondary)">
           Get a summary of your spending for {currentMonthLabel}.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-gray-500">
+        <div className="rounded-xl bg-(--color-surface) p-5 shadow-sm">
+          <p className="text-sm font-medium text-(--color-text-muted)">
             Current Month Income
           </p>
-          <p className="mt-2 text-2xl font-bold text-gray-900">
+          <p className="mt-2 text-2xl font-bold text-(--color-text-primary)">
             {formatCurrency(totalIncome)}
           </p>
         </div>
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-gray-500">
+        <div className="rounded-xl bg-(--color-surface) p-5 shadow-sm">
+          <p className="text-sm font-medium text-(--color-text-muted)">
             Current Month Spend
           </p>
-          <p className="mt-2 text-2xl font-bold text-gray-900">
+          <p className="mt-2 text-2xl font-bold text-(--color-text-primary)">
             {formatCurrency(totalSpending)}
           </p>
         </div>
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-gray-500">Budgets Monitored</p>
-          <p className="mt-2 text-2xl font-bold text-gray-900">
+        <div className="rounded-xl bg-(--color-surface) p-5 shadow-sm">
+          <p className="text-sm font-medium text-(--color-text-muted)">Budgets Monitored</p>
+          <p className="mt-2 text-2xl font-bold text-(--color-text-primary)">
             {activeBudgets}
           </p>
         </div>
-        <div className="rounded-xl bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-gray-500">Bills Due</p>
-          <p className="mt-2 text-2xl font-bold text-gray-900">{dueBills}</p>
+        <div className="rounded-xl bg-(--color-surface) p-5 shadow-sm">
+          <p className="text-sm font-medium text-(--color-text-muted)">Bills Due</p>
+          <p className="mt-2 text-2xl font-bold text-(--color-text-primary)">{dueBills}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <section className="rounded-xl bg-white p-6 shadow-sm">
+        <section className="rounded-xl bg-(--color-surface) p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold text-(--color-text-primary)">
                 Monthly Summary
               </h2>
-              <p className="mt-1 text-sm leading-6 text-[#696868]">
+              <p className="mt-1 text-sm leading-6 text-(--color-text-secondary)">
                 See how your spending looked this month.
               </p>
             </div>
@@ -238,10 +238,10 @@ export default function InsightsPage() {
             </Button>
           </div>
 
-          <div className="mt-6 rounded-2xl bg-(--color-beige-bg) p-4">
+          <div className="mt-6 rounded-2xl bg-(--color-surface-muted) p-4">
             <p
               className={cn(
-                "mt-2 text-sm leading-6 text-[#696868]",
+                "mt-2 text-sm leading-6 text-(--color-text-secondary)",
                 // !monthlySummary && "italic",
               )}
             >
@@ -251,13 +251,13 @@ export default function InsightsPage() {
           </div>
         </section>
 
-        <section className="rounded-xl bg-white p-6 shadow-sm">
+        <section className="rounded-xl bg-(--color-surface) p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold text-(--color-text-primary)">
                 Unusual Spending
               </h2>
-              <p className="mt-1 text-sm leading-6 text-[#696868]">
+              <p className="mt-1 text-sm leading-6 text-(--color-text-secondary)">
                 Find transactions that seem out of the ordinary.
               </p>
             </div>
@@ -276,12 +276,12 @@ export default function InsightsPage() {
               anomalies.map((finding) => (
                 <div
                   key={`${finding.title}-${finding.reason}`}
-                  className="rounded-2xl border border-gray-200 p-4"
+                  className="rounded-2xl border border-(--color-border) p-4"
                 >
-                  <p className="text-sm font-bold text-gray-900">
+                  <p className="text-sm font-bold text-(--color-text-primary)">
                     {finding.title}
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-[#696868]">
+                  <p className="mt-1 text-sm leading-6 text-(--color-text-secondary)">
                     {finding.reason}
                   </p>
                   <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-(--color-primary-dark)">
@@ -290,8 +290,8 @@ export default function InsightsPage() {
                 </div>
               ))
             ) : (
-              <div className="rounded-2xl bg-(--color-beige-bg) p-4">
-                <p className="text-sm leading-6 text-[#696868]">
+              <div className="rounded-2xl bg-(--color-surface-muted) p-4">
+                <p className="text-sm leading-6 text-(--color-text-secondary)">
                   We&apos;ll flag anything that looks out of place in your
                   recent transactions.
                 </p>
@@ -300,11 +300,11 @@ export default function InsightsPage() {
           </div>
         </section>
 
-        <section className="rounded-xl bg-white p-6 shadow-sm">
+        <section className="rounded-xl bg-(--color-surface) p-6 shadow-sm">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">Budget Advice</h2>
-              <p className="mt-1 text-sm leading-6 text-[#696868]">
+              <h2 className="text-xl font-bold text-(--color-text-primary)">Budget Advice</h2>
+              <p className="mt-1 text-sm leading-6 text-(--color-text-secondary)">
                 Get personalized suggestions on how to adjust your budgets.
               </p>
             </div>
@@ -323,27 +323,27 @@ export default function InsightsPage() {
               recommendations.map((recommendation) => (
                 <div
                   key={`${recommendation.budget}-${recommendation.suggestedMaximum}`}
-                  className="rounded-2xl border border-gray-200 p-4"
+                  className="rounded-2xl border border-(--color-border) p-4"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-sm font-bold text-(--color-text-primary)">
                       {recommendation.budget}
                     </p>
                     <p className="text-sm font-bold text-(--color-primary-dark)">
                       {formatCurrency(recommendation.suggestedMaximum)}
                     </p>
                   </div>
-                  <p className="mt-1 text-sm leading-6 text-[#696868]">
+                  <p className="mt-1 text-sm leading-6 text-(--color-text-secondary)">
                     {recommendation.reason}
                   </p>
-                  <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-gray-500">
+                  <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-(--color-text-muted)">
                     Confidence: {recommendation.confidence}
                   </p>
                 </div>
               ))
             ) : (
-              <div className="rounded-2xl bg-(--color-beige-bg) p-4">
-                <p className="text-sm leading-6 text-[#696868]">
+              <div className="rounded-2xl bg-(--color-surface-muted) p-4">
+                <p className="text-sm leading-6 text-(--color-text-secondary)">
                   Click above and we&apos;ll suggest ways to improve your budget
                   based on how you&apos;ve been spending.
                 </p>

@@ -157,7 +157,7 @@ export default function PotsPage() {
         </Button>
         <Button
           onClick={handleDeletePot}
-          className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
+          className="bg-(--color-accent-red) hover:bg-(--color-accent-red)/80"
           loading={pendingAction === "delete"}
           loadingLabel="Delete Pot"
         >
@@ -176,7 +176,7 @@ export default function PotsPage() {
         <Button
           variant="outline"
           onClick={() => dispatch(openDeletePotModal())}
-          className="border-[rgba(201,71,54,0.24)] bg-(--color-accent-red) hover:bg-[rgba(201,71,54,0.08)]"
+          className="border-(--color-accent-red)/30 bg-(--color-accent-red) hover:bg-(--color-accent-red)/10"
           disabled={isBusy}
         >
           Delete Pot
@@ -218,7 +218,7 @@ export default function PotsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-900">Pots</h1>
+        <h1 className="text-3xl font-bold text-(--color-text-primary)">Pots</h1>
         <Button
           onClick={() => dispatch(openCreatePotModal())}
           className="px-5"
@@ -230,32 +230,32 @@ export default function PotsPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {pots.length === 0 ? (
-          <div className="rounded-[20px] bg-white p-6 shadow-sm">
+          <div className="rounded-[20px] bg-(--color-surface) p-6 shadow-sm">
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="h-4 w-4 rounded-full bg-black" />
-                <h2 className="text-xl font-bold text-gray-900">
+                <h2 className="text-xl font-bold text-(--color-text-primary)">
                   No pot has been added yet.
                 </h2>
               </div>
             </div>
 
             <div className="mb-4 flex items-end justify-between">
-              <p className="mb-1 text-sm font-medium text-gray-500">
+              <p className="mb-1 text-sm font-medium text-(--color-text-muted)">
                 Total Saved
               </p>
-              <p className="text-3xl font-bold tracking-tight text-gray-900">
+              <p className="text-3xl font-bold tracking-tight text-(--color-text-primary)">
                 {formatCurrency(0)}
               </p>
             </div>
 
             <div className="mb-6 flex items-center justify-between">
-              <span className="text-xs font-medium text-gray-500">
+              <span className="text-xs font-medium text-(--color-text-muted)">
                 No target yet.
               </span>
             </div>
 
-            <p className="text-sm leading-6 text-[#696868]">
+            <p className="text-sm leading-6 text-(--color-text-secondary)">
               Add your first pot to start setting aside money for a goal.
             </p>
           </div>
@@ -267,7 +267,7 @@ export default function PotsPage() {
           return (
             <div
               key={`${pot.title}-${index}`}
-              className="rounded-[20px] bg-white p-6 shadow-sm"
+              className="rounded-[20px] bg-(--color-surface) p-6 shadow-sm"
             >
               <div className="mb-6 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -275,13 +275,13 @@ export default function PotsPage() {
                     className="h-4 w-4 rounded-full"
                     style={{ backgroundColor: pot.color }}
                   />
-                  <h2 className="text-xl font-bold text-gray-900">
+                  <h2 className="text-xl font-bold text-(--color-text-primary)">
                     {pot.title}
                   </h2>
                 </div>
                 <button
                   type="button"
-                  className="text-gray-400 transition-colors hover:text-gray-600"
+                  className="text-(--color-text-muted) transition-colors hover:text-(--color-text-secondary)"
                   aria-label={`View actions for ${pot.title}`}
                   onClick={() => dispatch(openPotMenuModal(index))}
                   disabled={isBusy}
@@ -291,15 +291,15 @@ export default function PotsPage() {
               </div>
 
               <div className="mb-4 flex items-end justify-between">
-                <p className="mb-1 text-sm font-medium text-gray-500">
+                <p className="mb-1 text-sm font-medium text-(--color-text-muted)">
                   Total Saved
                 </p>
-                <p className="text-3xl font-bold tracking-tight text-gray-900">
+                <p className="text-3xl font-bold tracking-tight text-(--color-text-primary)">
                   {formatCurrency(pot.saved)}
                 </p>
               </div>
 
-              <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-(--color-beige-bg)">
+              <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-(--color-surface-muted)">
                 <div
                   className="h-full rounded-full transition-all duration-500 ease-in-out"
                   style={{
@@ -310,10 +310,10 @@ export default function PotsPage() {
               </div>
 
               <div className="mb-6 flex items-center justify-between">
-                <span className="text-xs font-medium text-gray-500">
+                <span className="text-xs font-medium text-(--color-text-muted)">
                   {percentage.toFixed(1)}%
                 </span>
-                <span className="text-xs font-medium text-gray-500">
+                <span className="text-xs font-medium text-(--color-text-muted)">
                   Target of {formatCurrency(pot.target)}
                 </span>
               </div>
@@ -322,7 +322,7 @@ export default function PotsPage() {
                 <button
                   type="button"
                   onClick={() => dispatch(openAddMoneyModal(index))}
-                  className="flex-1 rounded-[14px] bg-(--color-beige-bg) py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex-1 rounded-[14px] bg-(--color-surface-muted) py-3 text-sm font-bold text-(--color-text-primary) transition-colors hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={isBusy}
                 >
                   + Add Money
@@ -330,7 +330,7 @@ export default function PotsPage() {
                 <button
                   type="button"
                   onClick={() => dispatch(openWithdrawMoneyModal(index))}
-                  className="flex-1 rounded-[14px] bg-(--color-beige-bg) py-3 text-sm font-bold text-gray-900 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex-1 rounded-[14px] bg-(--color-surface-muted) py-3 text-sm font-bold text-(--color-text-primary) transition-colors hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-60"
                   disabled={isBusy}
                 >
                   Withdraw
@@ -379,7 +379,7 @@ export default function PotsPage() {
         {modal?.type === "create" || modal?.type === "edit" ? (
           <div className="space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Pot Name
               </label>
               <Input
@@ -391,7 +391,7 @@ export default function PotsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Target Amount
               </label>
               <Input
@@ -404,7 +404,7 @@ export default function PotsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Theme
               </label>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -418,8 +418,8 @@ export default function PotsPage() {
                       className={cn(
                         "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
                         isActive
-                          ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
-                          : "border-gray-200 hover:border-gray-300",
+                          ? "border-(--color-accent-green) bg-(--color-accent-green)/10"
+                          : "border-(--color-border) hover:border-(--color-border)",
                       )}
                       disabled={isBusy}
                     >
@@ -427,7 +427,7 @@ export default function PotsPage() {
                         className="h-4 w-4 rounded-full"
                         style={{ backgroundColor: color.value }}
                       />
-                      <span className="text-sm font-medium text-gray-900">
+                      <span className="text-sm font-medium text-(--color-text-primary)">
                         {color.name}
                       </span>
                     </button>
@@ -438,16 +438,16 @@ export default function PotsPage() {
           </div>
         ) : modal?.type === "menu" && modalPot ? (
           <div className="space-y-5">
-            <div className="rounded-[18px] bg-(--color-beige-bg) p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
+            <div className="rounded-[18px] bg-(--color-surface-muted) p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--color-text-muted)">
                 Pot
               </p>
               <div className="mt-2 flex items-center justify-between">
                 <div>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-lg font-bold text-(--color-text-primary)">
                     {modalPot.title}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-(--color-text-muted)">
                     Saved {formatCurrency(modalPot.saved)} of{" "}
                     {formatCurrency(modalPot.target)}
                   </p>
@@ -458,23 +458,23 @@ export default function PotsPage() {
                 />
               </div>
             </div>
-            <p className="text-sm leading-6 text-[#696868]">
+            <p className="text-sm leading-6 text-(--color-text-secondary)">
               Edit the pot details or remove it from the dashboard.
             </p>
           </div>
         ) : modal?.type === "add" || modal?.type === "withdraw" ? (
           <div className="space-y-5">
             {modalPot ? (
-              <div className="rounded-[18px] bg-(--color-beige-bg) p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
+              <div className="rounded-[18px] bg-(--color-surface-muted) p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--color-text-muted)">
                   Pot
                 </p>
                 <div className="mt-2 flex items-center justify-between">
                   <div>
-                    <p className="text-lg font-bold text-gray-900">
+                    <p className="text-lg font-bold text-(--color-text-primary)">
                       {modalPot.title}
                     </p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-(--color-text-muted)">
                       Saved {formatCurrency(modalPot.saved)} of{" "}
                       {formatCurrency(modalPot.target)}
                     </p>
@@ -488,7 +488,7 @@ export default function PotsPage() {
             ) : null}
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Amount
               </label>
               <Input
@@ -500,7 +500,7 @@ export default function PotsPage() {
               />
             </div>
 
-            <p className="text-sm leading-6 text-[#696868]">
+            <p className="text-sm leading-6 text-(--color-text-secondary)">
               {modal.type === "add"
                 ? "This will increase the amount saved in the selected pot."
                 : "This will reduce the amount saved in the selected pot."}

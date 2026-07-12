@@ -127,7 +127,7 @@ export default function BudgetsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-900">Budgets</h1>
+        <h1 className="text-3xl font-bold text-(--color-text-primary)">Budgets</h1>
         <Button
           onClick={() => dispatch(openCreateBudgetModal())}
           className="px-5"
@@ -138,32 +138,32 @@ export default function BudgetsPage() {
       </div>
 
       <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="w-full rounded-[20px] bg-white p-6 shadow-sm lg:sticky lg:top-6 lg:w-[40%] lg:self-start">
+        <div className="w-full rounded-[20px] bg-(--color-surface) p-6 shadow-sm lg:sticky lg:top-6 lg:w-[40%] lg:self-start">
           <div className="relative mb-6 flex h-64 items-center justify-center">
             {hasBudgetChartData ? (
               <PieChart width={256} height={256}>
-                <Tooltip content={<PieTooltip />} cursor={false} />
-                <Pie
-                  data={pieData}
-                  nameKey="name"
-                  innerRadius={80}
-                  outerRadius={110}
-                  paddingAngle={0}
-                  dataKey="value"
-                  shape={PieShape}
-                />
-              </PieChart>
+                  <Tooltip content={<PieTooltip />} cursor={false} />
+                  <Pie
+                    data={pieData}
+                    nameKey="name"
+                    innerRadius={80}
+                    outerRadius={110}
+                    paddingAngle={0}
+                    dataKey="value"
+                    shape={PieShape}
+                  />
+                </PieChart>
             ) : (
-              <div className="flex h-[256px] w-[256px] items-center justify-center rounded-full border-8 border-dashed border-gray-200 bg-white/50 text-center">
+              <div className="flex h-[256px] w-[256px] items-center justify-center rounded-full border-8 border-dashed border-(--color-border) bg-white/50 text-center">
                 <div className="flex flex-col items-center gap-2 px-6">
-                  <p className="text-3xl font-bold tracking-tight text-gray-900">
+                  <p className="text-3xl font-bold tracking-tight text-(--color-text-primary)">
                     {formatCompactCurrency(totalSpent)}
                   </p>
                   <div>
-                    <p className="text-sm font-semibold text-gray-900">
+                    <p className="text-sm font-semibold text-(--color-text-primary)">
                       No budget yet
                     </p>
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-(--color-text-muted)">
                       Add a budget to see the chart here.
                     </p>
                   </div>
@@ -174,10 +174,10 @@ export default function BudgetsPage() {
             {hasBudgetChartData ? (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center">
                 <div className="max-w-[11rem] rounded-full bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
-                  <p className="text-2xl font-bold leading-none text-gray-900 sm:text-3xl">
+                  <p className="text-2xl font-bold leading-none text-(--color-text-primary) sm:text-3xl">
                     {formatCompactCurrency(totalSpent)}
                   </p>
-                  <p className="mt-1 text-[11px] leading-tight text-gray-500 sm:text-xs">
+                  <p className="mt-1 text-[11px] leading-tight text-(--color-text-muted) sm:text-xs">
                     of {formatCompactCurrency(totalLimit)} limit
                   </p>
                 </div>
@@ -185,29 +185,29 @@ export default function BudgetsPage() {
             ) : null}
           </div>
 
-          <h2 className="mb-4 text-lg font-bold text-gray-900">
+          <h2 className="mb-4 text-lg font-bold text-(--color-text-primary)">
             Spending Summary
           </h2>
           <div className="space-y-4">
             {budgets.map((budget) => (
               <div
                 key={budget.name}
-                className="flex items-center justify-between border-b border-gray-100 py-2 last:border-b-0 last:pb-0"
+                className="flex items-center justify-between border-b border-(--color-border-light) py-2 last:border-b-0 last:pb-0"
               >
                 <div className="flex items-center gap-3">
                   <div
                     className="h-5 w-1 rounded-full"
                     style={{ backgroundColor: budget.color }}
                   />
-                  <span className="text-sm font-medium text-gray-500">
+                  <span className="text-sm font-medium text-(--color-text-muted)">
                     {budget.name}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-gray-900">
+                  <span className="font-bold text-(--color-text-primary)">
                     {formatCurrency(budget.value)}
                   </span>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-(--color-text-muted)">
                     of {formatCurrency(budget.maximum)}
                   </span>
                 </div>
@@ -226,7 +226,7 @@ export default function BudgetsPage() {
             return (
               <div
                 key={`${budget.name}-${index}`}
-                className="rounded-[20px] bg-white p-6 shadow-sm"
+                className="rounded-[20px] bg-(--color-surface) p-6 shadow-sm"
               >
                 <div className="mb-6 flex items-center justify-between">
                   <div className="flex items-center gap-4">
@@ -234,7 +234,7 @@ export default function BudgetsPage() {
                       className="h-4 w-4 rounded-full"
                       style={{ backgroundColor: budget.color }}
                     />
-                    <h2 className="text-xl font-bold text-gray-900">
+                    <h2 className="text-xl font-bold text-(--color-text-primary)">
                       {budget.name}
                     </h2>
                   </div>
@@ -251,7 +251,7 @@ export default function BudgetsPage() {
                     <button
                       type="button"
                       onClick={() => dispatch(openEditBudgetModal(index))}
-                      className="text-gray-400 transition-colors hover:text-gray-600"
+                      className="text-(--color-text-muted) transition-colors hover:text-(--color-text-secondary)"
                       aria-label={`Edit ${budget.name} budget`}
                       disabled={isBusy}
                     >
@@ -260,7 +260,7 @@ export default function BudgetsPage() {
                   </div>
                 </div>
 
-                <p className="mb-1 text-sm font-medium text-gray-500">
+                <p className="mb-1 text-sm font-medium text-(--color-text-muted)">
                   Maximum of {formatCurrency(budget.maximum)}
                 </p>
                 <div className="mb-4 flex h-8 w-full items-center overflow-hidden rounded-[14px] border-(--color-beige-bg) p-1">
@@ -278,18 +278,18 @@ export default function BudgetsPage() {
                     className="border-l-4 pl-3"
                     style={{ borderLeftColor: budget.color }}
                   >
-                    <p className="mb-1 text-xs font-medium text-gray-500">
+                    <p className="mb-1 text-xs font-medium text-(--color-text-muted)">
                       Spent
                     </p>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-sm font-bold text-(--color-text-primary)">
                       {formatCurrency(budget.value)}
                     </p>
                   </div>
                   <div className="border-l-4 border-(--color-beige-bg) pl-3">
-                    <p className="mb-1 text-xs font-medium text-gray-500">
+                    <p className="mb-1 text-xs font-medium text-(--color-text-muted)">
                       Remaining
                     </p>
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-sm font-bold text-(--color-text-primary)">
                       {formatCurrency(budget.maximum - budget.value)}
                     </p>
                   </div>
@@ -297,10 +297,10 @@ export default function BudgetsPage() {
 
                 <div className="mt-6 rounded-2xl border-(--color-beige-bg) p-4">
                   <div className="mb-4 flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-gray-900">
+                    <h3 className="text-sm font-bold text-(--color-text-primary)">
                       Latest Spending
                     </h3>
-                    <span className="text-xs font-medium text-gray-500">
+                    <span className="text-xs font-medium text-(--color-text-muted)">
                       See All
                     </span>
                   </div>
@@ -312,15 +312,15 @@ export default function BudgetsPage() {
                           size={24}
                           className="h-6 w-6"
                         />
-                        <span className="text-xs font-bold text-gray-900">
+                        <span className="text-xs font-bold text-(--color-text-primary)">
                           Store / Service
                         </span>
                       </div>
                       <div className="mt-1 text-right">
-                        <p className="text-xs font-bold text-gray-900">
+                        <p className="text-xs font-bold text-(--color-text-primary)">
                           {formatCurrency(-15)}
                         </p>
-                        <p className="text-[10px] text-gray-500">12 Aug 2024</p>
+                        <p className="text-[10px] text-(--color-text-muted)">12 Aug 2024</p>
                       </div>
                     </div>
                   </div>
@@ -366,7 +366,7 @@ export default function BudgetsPage() {
               </Button>
               <Button
                 onClick={handleDeleteBudget}
-                className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
+                className="bg-(--color-accent-red) hover:bg-(--color-accent-red)/80"
                 loading={pendingAction === "delete"}
                 loadingLabel="Delete Budget"
               >
@@ -396,7 +396,7 @@ export default function BudgetsPage() {
                 type="button"
                 onClick={() => dispatch(openDeleteBudgetModal())}
                 className={cn(
-                  "text-left text-sm font-semibold text-(--color-accent-red) transition-colors hover:text-[#ad3d2f]",
+                  "text-left text-sm font-semibold text-(--color-accent-red) transition-colors hover:brightness-75",
                   modal?.type === "edit" ? "block" : "hidden",
                 )}
                 disabled={isBusy}
@@ -426,7 +426,7 @@ export default function BudgetsPage() {
         <div className="space-y-5">
           {modal?.type === "spend" ? (
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Amount Spent
               </label>
               <Input
@@ -442,7 +442,7 @@ export default function BudgetsPage() {
           ) : (
             <>
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-gray-900">
+                <label className="text-sm font-semibold text-(--color-text-primary)">
                   Budget Name
                 </label>
                 <Input
@@ -456,7 +456,7 @@ export default function BudgetsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-gray-900">
+                <label className="text-sm font-semibold text-(--color-text-primary)">
                   Maximum Spend
                 </label>
                 <Input
@@ -471,7 +471,7 @@ export default function BudgetsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-gray-900">
+                <label className="text-sm font-semibold text-(--color-text-primary)">
                   Theme
                 </label>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -485,8 +485,8 @@ export default function BudgetsPage() {
                         className={cn(
                           "flex items-center gap-3 rounded-[14px] border px-3 py-3 text-left transition-all",
                           isActive
-                            ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)]"
-                            : "border-gray-200 hover:border-gray-300",
+                            ? "border-(--color-accent-green) bg-(--color-accent-green)/10"
+                            : "border-(--color-border) hover:border-(--color-border)",
                         )}
                         disabled={isBusy}
                       >
@@ -494,7 +494,7 @@ export default function BudgetsPage() {
                           className="h-4 w-4 rounded-full"
                           style={{ backgroundColor: color.value }}
                         />
-                        <span className="text-sm font-medium text-gray-900">
+                        <span className="text-sm font-medium text-(--color-text-primary)">
                           {color.name}
                         </span>
                       </button>

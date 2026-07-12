@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Download,
   Filter,
   Search,
 } from "@/components/icons";
@@ -15,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { addTransaction, deleteTransaction } from "@/lib/firestore";
+import { downloadTransactionReport } from "@/lib/generatePdfReport";
 import { fetchTransactions } from "@/lib/store/features/finance/financeSlice";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { setTransactionsSearchTerm } from "@/lib/store/features/ui/uiSlice";
@@ -111,8 +113,12 @@ function createEmptyTransactionForm(): TransactionFormState {
 export default function TransactionsPage() {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.uid);
+  const user = useAppSelector((state) => state.auth.user);
   const searchTerm = useAppSelector((state) => state.ui.transactionsSearchTerm);
   const transactions = useAppSelector((state) => state.finance.transactions);
+  const openingBalance = useAppSelector(
+    (state) => state.finance.openingBalance,
+  );
 
   const [sortBy, setSortBy] = useState<SortOption>("latest");
   const [filterBy, setFilterBy] = useState<FilterOption>("all");
@@ -128,12 +134,14 @@ export default function TransactionsPage() {
     reason: string;
   } | null>(null);
   const [isSuggestingCategory, setIsSuggestingCategory] = useState(false);
-  const [ignoredSuggestionFor, setIgnoredSuggestionFor] = useState<string | null>(
-    null,
-  );
+  const [ignoredSuggestionFor, setIgnoredSuggestionFor] = useState<
+    string | null
+  >(null);
 
   const sortMenuRef = useRef<HTMLDivElement>(null);
   const filterMenuRef = useRef<HTMLDivElement>(null);
+  const downloadMenuRef = useRef<HTMLDivElement>(null);
+  const [activeDownloadMenu, setActiveDownloadMenu] = useState(false);
 
   const availableCategories = useMemo(
     () =>
@@ -149,8 +157,9 @@ export default function TransactionsPage() {
     }
 
     return (
-      transactions.find((transaction) => transaction.id === modal.transactionId) ??
-      null
+      transactions.find(
+        (transaction) => transaction.id === modal.transactionId,
+      ) ?? null
     );
   }, [modal, transactions]);
 
@@ -170,6 +179,13 @@ export default function TransactionsPage() {
 
       if (filterMenuRef.current && !filterMenuRef.current.contains(target)) {
         setActiveMenu((current) => (current === "filter" ? null : current));
+      }
+
+      if (
+        downloadMenuRef.current &&
+        !downloadMenuRef.current.contains(target)
+      ) {
+        setActiveDownloadMenu(false);
       }
     };
 
@@ -276,7 +292,9 @@ export default function TransactionsPage() {
     return [...filteredTransactions].sort((left, right) => {
       switch (sortBy) {
         case "oldest":
-          return parseTransactionDate(left.date) - parseTransactionDate(right.date);
+          return (
+            parseTransactionDate(left.date) - parseTransactionDate(right.date)
+          );
         case "amount-desc":
           return (
             getDisplayAmount(right.isPositive, right.amount) -
@@ -289,12 +307,17 @@ export default function TransactionsPage() {
           );
         case "latest":
         default:
-          return parseTransactionDate(right.date) - parseTransactionDate(left.date);
+          return (
+            parseTransactionDate(right.date) - parseTransactionDate(left.date)
+          );
       }
     });
   }, [filterBy, searchTerm, sortBy, transactions]);
 
-  const totalPages = Math.max(1, Math.ceil(visibleTransactions.length / PAGE_SIZE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(visibleTransactions.length / PAGE_SIZE),
+  );
   const safePage = Math.min(currentPage, totalPages);
   const pageStart = (safePage - 1) * PAGE_SIZE;
   const pagedTransactions = visibleTransactions.slice(
@@ -324,7 +347,8 @@ export default function TransactionsPage() {
     normalizedTransactionName.length >= 3 &&
     !normalizedTransactionCategory &&
     ignoredSuggestionFor !== suggestionQuery;
-  const normalizedCategorySuggestion = categorySuggestion?.category.trim() ?? "";
+  const normalizedCategorySuggestion =
+    categorySuggestion?.category.trim() ?? "";
 
   const acceptCategorySuggestion = () => {
     if (!normalizedCategorySuggestion) {
@@ -450,7 +474,9 @@ export default function TransactionsPage() {
       setModal(null);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Unable to delete transaction.";
+        error instanceof Error
+          ? error.message
+          : "Unable to delete transaction.";
       toast.error(message);
     } finally {
       setPendingAction(null);
@@ -460,26 +486,79 @@ export default function TransactionsPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-24 md:pb-6">
       <div className="mb-8 flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold text-gray-900">Transactions</h1>
-        <Button
-          onClick={openCreateModal}
-          className="px-5"
-          disabled={isBusy}
-        >
-          + Add New Transaction
-        </Button>
+        <h1 className="text-3xl font-bold text-(--color-text-primary)">Transactions</h1>
+        <div className="flex items-center gap-3">
+          <div className="relative" ref={downloadMenuRef}>
+            <Button
+              type="button"
+              variant="outline"
+              className="px-2 sm:px-4"
+              onClick={() => setActiveDownloadMenu((current) => !current)}
+              disabled={isBusy}
+            >
+              <Download size={16} className="shrink-0" /> PDF
+            </Button>
+            {activeDownloadMenu ? (
+              <div className="absolute right-0 top-full z-20 mt-2 min-w-[200px] overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface) shadow-lg">
+                <button
+                  type="button"
+                  className="block w-full px-4 py-3 text-left text-sm text-(--color-text-secondary) transition-colors hover:bg-(--color-surface-muted)"
+                  onClick={() => {
+                    if (!userId) {
+                      toast.error("You need to be signed in to download.");
+                      return;
+                    }
+                    downloadTransactionReport({
+                      transactions,
+                      userDisplayName: user?.name ?? "User",
+                      userEmail: user?.email ?? "",
+                      openingBalance,
+                      generatedAt: new Date().toLocaleString("en-GB"),
+                    });
+                    setActiveDownloadMenu(false);
+                  }}
+                >
+                  All Transactions
+                </button>
+                <button
+                  type="button"
+                  className="block w-full px-4 py-3 text-left text-sm text-(--color-text-secondary) transition-colors hover:bg-(--color-surface-muted)"
+                  onClick={() => {
+                    if (!userId) {
+                      toast.error("You need to be signed in to download.");
+                      return;
+                    }
+                    downloadTransactionReport({
+                      transactions: visibleTransactions,
+                      userDisplayName: user?.name ?? "User",
+                      userEmail: user?.email ?? "",
+                      openingBalance,
+                      generatedAt: new Date().toLocaleString("en-GB"),
+                    });
+                    setActiveDownloadMenu(false);
+                  }}
+                >
+                  Current View (Filtered)
+                </button>
+              </div>
+            ) : null}
+          </div>
+          <Button onClick={openCreateModal} className="px-2 sm:px-5" disabled={isBusy}>
+            + Add New Transaction
+          </Button>
+        </div>
       </div>
 
-      <div className="rounded-xl bg-white p-6 shadow-sm">
+      <div className="rounded-xl bg-(--color-surface) p-6 shadow-sm">
         <div className="mb-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="relative w-full sm:max-w-xs">
-            <span className="absolute inset-y-0 left-3 flex items-center text-gray-400">
+            <span className="absolute inset-y-0 left-3 flex items-center text-(--color-text-muted)">
               <Search size={18} />
             </span>
             <input
               type="text"
               placeholder="Search transaction"
-              className="w-full rounded-lg border border-gray-200 py-2 pl-10 pr-4 text-sm focus:border-(--color-primary-dark) focus:outline-none focus:ring-1 focus:ring-(--color-primary-dark)"
+              className="w-full rounded-lg border border-(--color-border) py-2 pl-10 pr-4 text-sm focus:border-(--color-text-primary) focus:outline-none focus:ring-1 focus:ring-(--color-text-primary)"
               value={searchTerm}
               onChange={(event) => {
                 dispatch(setTransactionsSearchTerm(event.target.value));
@@ -490,33 +569,35 @@ export default function TransactionsPage() {
 
           <div className="flex w-full gap-4 sm:w-auto">
             <div className="relative flex-1 sm:flex-initial" ref={sortMenuRef}>
-              <span className="hidden text-sm text-gray-500 sm:inline">
+              <span className="hidden text-sm text-(--color-text-muted) sm:inline">
                 Sort by
               </span>
               <button
                 type="button"
-                className="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium sm:w-auto"
+                className="flex w-full items-center justify-between gap-2 rounded-lg border border-(--color-border) px-4 py-2 text-sm font-medium sm:w-auto"
                 onClick={() =>
-                  setActiveMenu((current) => (current === "sort" ? null : "sort"))
+                  setActiveMenu((current) =>
+                    current === "sort" ? null : "sort",
+                  )
                 }
                 aria-haspopup="menu"
                 aria-expanded={activeMenu === "sort"}
                 disabled={isBusy}
               >
-                {sortLabel} <ChevronDown size={16} className="text-gray-500" />
+                {sortLabel} <ChevronDown size={16} className="text-(--color-text-muted)" />
               </button>
 
               {activeMenu === "sort" ? (
-                <div className="absolute right-0 top-full z-20 mt-2 w-56 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                <div className="absolute left-0 top-full z-20 mt-2 min-w-[220px] overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface) shadow-lg">
                   {SORT_OPTIONS.map((option) => (
                     <button
                       key={option.value}
                       type="button"
                       className={cn(
-                        "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50",
+                        "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-(--color-surface-muted)",
                         sortBy === option.value
-                          ? "bg-[rgba(39,124,120,0.08)] font-semibold text-(--color-primary-dark)"
-                          : "text-gray-700",
+                          ? "bg-(--color-accent-green)/10 font-semibold text-(--color-primary-dark)"
+                          : "text-(--color-text-secondary)",
                       )}
                       onClick={() => {
                         setSortBy(option.value);
@@ -531,13 +612,16 @@ export default function TransactionsPage() {
               ) : null}
             </div>
 
-            <div className="relative flex-1 sm:flex-initial" ref={filterMenuRef}>
-              <span className="hidden text-sm text-gray-500 sm:inline">
+            <div
+              className="relative flex-1 sm:flex-initial"
+              ref={filterMenuRef}
+            >
+              <span className="hidden text-sm text-(--color-text-muted) sm:inline">
                 Category
               </span>
               <button
                 type="button"
-                className="flex w-full items-center justify-between gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium sm:w-auto"
+                className="flex w-full items-center justify-between gap-2 rounded-lg border border-(--color-border) px-4 py-2 text-sm font-medium sm:w-auto"
                 onClick={() =>
                   setActiveMenu((current) =>
                     current === "filter" ? null : "filter",
@@ -547,29 +631,34 @@ export default function TransactionsPage() {
                 aria-expanded={activeMenu === "filter"}
                 disabled={isBusy}
               >
-                {filterLabel} <Filter size={16} className="text-gray-500" />
+                {filterLabel} <Filter size={16} className="text-(--color-text-muted)" />
               </button>
 
               {activeMenu === "filter" ? (
-                <div className="absolute right-0 top-full z-20 mt-2 w-64 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                <div className="absolute right-0 top-full z-20 mt-2 w-64 overflow-hidden rounded-xl border border-(--color-border) bg-(--color-surface) shadow-lg">
                   {[
                     { label: "All Transactions", value: "all" },
                     { label: "Income", value: "income" },
                     { label: "Expenses", value: "expense" },
                     ...Array.from(
-                      new Set(transactions.map((transaction) => transaction.category)),
+                      new Set(
+                        transactions.map((transaction) => transaction.category),
+                      ),
                     )
                       .sort()
-                      .map((category) => ({ label: category, value: category })),
+                      .map((category) => ({
+                        label: category,
+                        value: category,
+                      })),
                   ].map((option) => (
                     <button
                       key={option.value}
                       type="button"
                       className={cn(
-                        "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50",
+                        "block w-full px-4 py-3 text-left text-sm transition-colors hover:bg-(--color-surface-muted)",
                         filterBy === option.value
-                          ? "bg-[rgba(39,124,120,0.08)] font-semibold text-(--color-primary-dark)"
-                          : "text-gray-700",
+                          ? "bg-(--color-accent-green)/10 font-semibold text-(--color-primary-dark)"
+                          : "text-(--color-text-secondary)",
                       )}
                       onClick={() => {
                         setFilterBy(option.value);
@@ -589,20 +678,20 @@ export default function TransactionsPage() {
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-gray-200 text-left">
-                <th className="w-1/2 pb-4 text-sm font-normal text-gray-500">
+              <tr className="border-b border-(--color-border) text-left">
+                <th className="w-1/2 pb-4 text-sm font-normal text-(--color-text-muted)">
                   Recipient / Sender
                 </th>
-                <th className="hidden w-1/4 pb-4 text-sm font-normal text-gray-500 md:table-cell">
+                <th className="hidden w-1/4 pb-4 text-sm font-normal text-(--color-text-muted) md:table-cell">
                   Category
                 </th>
-                <th className="hidden w-1/4 pb-4 text-sm font-normal text-gray-500 sm:table-cell">
+                <th className="hidden w-1/4 pb-4 text-sm font-normal text-(--color-text-muted) sm:table-cell">
                   Transaction Date
                 </th>
-                <th className="w-1/4 pb-4 text-right text-sm font-normal text-gray-500">
+                <th className="w-1/4 pb-4 text-right text-sm font-normal text-(--color-text-muted)">
                   Amount
                 </th>
-                <th className="w-1/5 pb-4 text-right text-sm font-normal text-gray-500">
+                <th className="w-1/5 pb-4 text-right text-sm font-normal text-(--color-text-muted)">
                   Actions
                 </th>
               </tr>
@@ -612,7 +701,7 @@ export default function TransactionsPage() {
                 pagedTransactions.map((transaction) => (
                   <tr
                     key={transaction.id}
-                    className="border-b border-gray-100 last:border-b-0"
+                    className="border-b border-(--color-border-light) last:border-b-0"
                   >
                     <td className="py-4">
                       <div className="flex items-center gap-3">
@@ -621,24 +710,24 @@ export default function TransactionsPage() {
                           size={40}
                           className="h-10 w-10 shrink-0"
                         />
-                        <span className="text-sm font-bold text-gray-900">
+                        <span className="text-sm font-bold text-(--color-text-primary)">
                           {transaction.name}
                         </span>
                       </div>
                     </td>
                     <td className="hidden py-4 md:table-cell">
-                      <span className="text-sm text-gray-500">
+                      <span className="text-sm text-(--color-text-muted)">
                         {transaction.category}
                       </span>
                     </td>
                     <td className="hidden py-4 sm:table-cell">
-                      <span className="text-sm text-gray-500">
+                      <span className="text-sm text-(--color-text-muted)">
                         {transaction.date}
                       </span>
                     </td>
                     <td className="py-4 text-right">
                       <span
-                        className={`text-sm font-bold ${transaction.isPositive ? "text-(--color-accent-green)" : "text-gray-900"}`}
+                        className={`text-sm font-bold ${transaction.isPositive ? "text-(--color-accent-green)" : "text-(--color-text-primary)"}`}
                       >
                         {formatCurrency(
                           transaction.isPositive
@@ -646,7 +735,7 @@ export default function TransactionsPage() {
                             : -transaction.amount,
                         )}
                       </span>
-                      <div className="mt-1 text-xs text-gray-500 sm:hidden">
+                      <div className="mt-1 text-xs text-(--color-text-muted) sm:hidden">
                         {transaction.date}
                       </div>
                     </td>
@@ -656,7 +745,7 @@ export default function TransactionsPage() {
                           type="button"
                           variant="ghost"
                           onClick={() => openDeleteModal(transaction.id)}
-                          className="h-9 px-3 text-xs text-(--color-accent-red) hover:bg-[rgba(201,71,54,0.08)] hover:text-(--color-accent-red)"
+                          className="h-9 px-3 text-xs text-(--color-accent-red) hover:bg-(--color-accent-red)/10 hover:text-(--color-accent-red)"
                           disabled={isBusy}
                         >
                           Delete
@@ -669,7 +758,7 @@ export default function TransactionsPage() {
                 <tr>
                   <td
                     colSpan={5}
-                    className="py-12 text-center text-sm text-gray-500"
+                    className="py-12 text-center text-sm text-(--color-text-muted)"
                   >
                     No transactions match your current search and filter.
                   </td>
@@ -679,16 +768,15 @@ export default function TransactionsPage() {
           </table>
         </div>
 
-        <div className="mt-8 flex flex-col gap-4 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-gray-500">
-            Showing {startRow}-
-            {endRow} of {visibleTransactions.length}
+        <div className="mt-8 flex flex-col gap-4 border-t border-(--color-border-light) pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-sm text-(--color-text-muted)">
+            Showing {startRow}-{endRow} of {visibleTransactions.length}
           </div>
 
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg border border-(--color-border) px-4 py-2 text-sm font-medium text-(--color-text-primary) transition-colors hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-50"
               onClick={() => setCurrentPage((page) => Math.max(page - 1, 1))}
               disabled={safePage === 1 || isBusy}
             >
@@ -708,7 +796,7 @@ export default function TransactionsPage() {
                       "flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium transition-colors",
                       isActive
                         ? "bg-(--color-primary-dark) text-white"
-                        : "border border-gray-200 text-gray-900 hover:bg-gray-50",
+                        : "border border-(--color-border) text-(--color-text-primary) hover:bg-(--color-surface-muted)",
                     )}
                     onClick={() => setCurrentPage(pageNumber)}
                     aria-current={isActive ? "page" : undefined}
@@ -722,7 +810,7 @@ export default function TransactionsPage() {
 
             <button
               type="button"
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg border border-(--color-border) px-4 py-2 text-sm font-medium text-(--color-text-primary) transition-colors hover:bg-(--color-surface-muted) disabled:cursor-not-allowed disabled:opacity-50"
               onClick={() =>
                 setCurrentPage((page) => Math.min(page + 1, totalPages))
               }
@@ -742,7 +830,9 @@ export default function TransactionsPage() {
           }
         }}
         title={
-          modal?.type === "delete" ? "Delete Transaction" : "Add New Transaction"
+          modal?.type === "delete"
+            ? "Delete Transaction"
+            : "Add New Transaction"
         }
         description={
           modal?.type === "delete"
@@ -752,16 +842,12 @@ export default function TransactionsPage() {
         footer={
           modal?.type === "delete" ? (
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button
-                variant="outline"
-                onClick={closeModal}
-                disabled={isBusy}
-              >
+              <Button variant="outline" onClick={closeModal} disabled={isBusy}>
                 Cancel
               </Button>
               <Button
                 onClick={handleDeleteTransaction}
-                className="bg-(--color-accent-red) hover:bg-[#ad3d2f]"
+                className="bg-(--color-accent-red) hover:bg-(--color-accent-red)/80"
                 loading={pendingAction === "delete"}
                 loadingLabel="Delete Transaction"
               >
@@ -770,11 +856,7 @@ export default function TransactionsPage() {
             </div>
           ) : (
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <Button
-                variant="outline"
-                onClick={closeModal}
-                disabled={isBusy}
-              >
+              <Button variant="outline" onClick={closeModal} disabled={isBusy}>
                 Cancel
               </Button>
               <Button
@@ -791,21 +873,21 @@ export default function TransactionsPage() {
         {modal?.type === "delete" && selectedTransaction ? (
           <div className="space-y-5">
             <div className="rounded-[18px] bg-(--color-beige-bg) p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--color-text-muted)">
                 Transaction
               </p>
               <div className="mt-2 flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-lg font-bold text-(--color-text-primary)">
                     {selectedTransaction.name}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-(--color-text-muted)">
                     {selectedTransaction.category} - {selectedTransaction.date}
                   </p>
                 </div>
                 <div className="text-right">
                   <p
-                    className={`text-lg font-bold ${selectedTransaction.isPositive ? "text-(--color-accent-green)" : "text-gray-900"}`}
+                    className={`text-lg font-bold ${selectedTransaction.isPositive ? "text-(--color-accent-green)" : "text-(--color-text-primary)"}`}
                   >
                     {formatCurrency(
                       selectedTransaction.isPositive
@@ -813,13 +895,13 @@ export default function TransactionsPage() {
                         : -selectedTransaction.amount,
                     )}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-(--color-text-muted)">
                     {selectedTransaction.isPositive ? "Income" : "Expense"}
                   </p>
                 </div>
               </div>
             </div>
-            <p className="text-sm leading-6 text-[#696868]">
+            <p className="text-sm leading-6 text-(--color-text-secondary)">
               This action will remove the transaction from your ledger and the
               overview totals.
             </p>
@@ -827,7 +909,7 @@ export default function TransactionsPage() {
         ) : modal?.type === "create" ? (
           <div className="space-y-5">
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Transaction Type
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -839,8 +921,8 @@ export default function TransactionsPage() {
                   className={cn(
                     "rounded-[14px] border px-3 py-3 text-sm font-semibold transition-all",
                     form.kind === "income"
-                      ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)] text-(--color-primary-dark)"
-                      : "border-gray-200 text-gray-900 hover:border-gray-300",
+                      ? "border-(--color-accent-green) bg-(--color-accent-green)/10 text-(--color-primary-dark)"
+                      : "border-(--color-border) text-(--color-text-primary) hover:border-(--color-border)",
                   )}
                   disabled={isBusy}
                 >
@@ -854,8 +936,8 @@ export default function TransactionsPage() {
                   className={cn(
                     "rounded-[14px] border px-3 py-3 text-sm font-semibold transition-all",
                     form.kind === "expense"
-                      ? "border-(--color-accent-green) bg-[rgba(39,124,120,0.08)] text-(--color-primary-dark)"
-                      : "border-gray-200 text-gray-900 hover:border-gray-300",
+                      ? "border-(--color-accent-green) bg-(--color-accent-green)/10 text-(--color-primary-dark)"
+                      : "border-(--color-border) text-(--color-text-primary) hover:border-(--color-border)",
                   )}
                   disabled={isBusy}
                 >
@@ -865,13 +947,16 @@ export default function TransactionsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Name
               </label>
               <Input
                 value={form.name}
                 onChange={(event) =>
-                  setForm((current) => ({ ...current, name: event.target.value }))
+                  setForm((current) => ({
+                    ...current,
+                    name: event.target.value,
+                  }))
                 }
                 placeholder="e.g. Grocery Store"
                 disabled={isBusy}
@@ -879,7 +964,7 @@ export default function TransactionsPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Category
               </label>
               <Input
@@ -902,16 +987,16 @@ export default function TransactionsPage() {
             </div>
 
             {canShowCategorySuggestion && normalizedCategorySuggestion ? (
-              <div className="rounded-2xl border border-[rgba(39,124,120,0.16)] bg-[rgba(39,124,120,0.06)] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
+              <div className="rounded-2xl border border-(--color-accent-green)/20 bg-(--color-accent-green)/8 p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--color-text-muted)">
                   Category suggestion
                 </p>
                 <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1">
-                    <p className="text-sm font-bold text-gray-900">
+                    <p className="text-sm font-bold text-(--color-text-primary)">
                       {normalizedCategorySuggestion}
                     </p>
-                    <p className="text-sm leading-6 text-[#696868]">
+                    <p className="text-sm leading-6 text-(--color-text-secondary)">
                       {categorySuggestion?.reason}
                     </p>
                   </div>
@@ -938,25 +1023,30 @@ export default function TransactionsPage() {
                 </div>
               </div>
             ) : canShowCategorySuggestion && isSuggestingCategory ? (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-(--color-text-muted)">
                 Finding a category suggestion...
               </p>
             ) : null}
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">Date</label>
+              <label className="text-sm font-semibold text-(--color-text-primary)">
+                Date
+              </label>
               <Input
                 type="date"
                 value={form.date}
                 onChange={(event) =>
-                  setForm((current) => ({ ...current, date: event.target.value }))
+                  setForm((current) => ({
+                    ...current,
+                    date: event.target.value,
+                  }))
                 }
                 disabled={isBusy}
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-900">
+              <label className="text-sm font-semibold text-(--color-text-primary)">
                 Amount
               </label>
               <Input
