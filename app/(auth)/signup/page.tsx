@@ -8,7 +8,6 @@ import toast from "react-hot-toast";
 import { Eye, EyeOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { logoutUser, registerUser } from "@/lib/auth";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import {
   resetSignupForm,
@@ -83,6 +82,8 @@ export default function SignUpPage() {
     setIsSubmitting(true);
 
     try {
+      // Load Firebase Auth on submit so it stays out of the initial bundle.
+      const { logoutUser, registerUser } = await import("@/lib/auth");
       await registerUser(normalizedName, normalizedEmail, form.password);
       await logoutUser();
       setFieldErrors({});
@@ -217,7 +218,7 @@ export default function SignUpPage() {
             />
             <button
               type="button"
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-(--color-text-muted)"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-(--color-text-muted)"
               onClick={() => dispatch(setSignupShowPassword(!showPassword))}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >

@@ -8,7 +8,6 @@ import toast from "react-hot-toast";
 import { Eye, EyeOff } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { loginUser } from "@/lib/auth";
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { login } from "@/lib/store/features/auth/authSlice";
 import {
@@ -70,6 +69,8 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
+      // Load Firebase Auth on submit so it stays out of the initial bundle.
+      const { loginUser } = await import("@/lib/auth");
       const user = await loginUser(normalizedEmail, form.password);
       dispatch(login(user));
       setFieldErrors({});
@@ -176,7 +177,7 @@ export default function LoginPage() {
             />
             <button
               type="button"
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-(--color-text-muted)"
+              className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-(--color-text-muted)"
               onClick={() => dispatch(setLoginShowPassword(!showPassword))}
               aria-label={showPassword ? "Hide password" : "Show password"}
             >

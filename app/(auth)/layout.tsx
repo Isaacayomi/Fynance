@@ -12,6 +12,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               alt="Authentication illustration"
               fill
               priority
+              fetchPriority="high"
+              sizes="(min-width: 1024px) 600px, 1px"
               className="object-cover"
             />
 

@@ -8,7 +8,6 @@ import toast from "react-hot-toast";
 
 import { ChevronLeft, ChevronRight, LogOut } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { logoutUser } from "@/lib/auth";
 
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks";
 import { logout } from "@/lib/store/features/auth/authSlice";
@@ -39,7 +38,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     }
 
     setIsLoggingOut(true);
-    logoutUser()
+    import("@/lib/auth")
+      .then(({ logoutUser }) => logoutUser())
       .then(() => {
         dispatch(logout());
         toast.success("Signed out.");
@@ -202,6 +202,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   onClick={handleLogout}
                   aria-label="Sign out"
                   disabled={isLoggingOut}
+                  className="flex h-11 w-11 items-center justify-center"
                 >
                   <LogOut size={20} />
                 </button>
