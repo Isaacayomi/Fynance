@@ -10,7 +10,16 @@ import "./globals.css";
 const publicSans = Public_Sans({
   variable: "--font-public-sans",
   subsets: ["latin"],
+  display: "swap",
 });
+
+// Firebase Auth loads an iframe from the auth domain (and Google APIs) before
+// the auth state is known; warming those connections up front shortens the
+// spinner -> redirect chain Lighthouse flagged on the landing route.
+const firebaseAuthDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.replace(
+  /^https?:\/\//,
+  "",
+).replace(/\/$/, "");
 
 export const metadata: Metadata = {
   title: "Fynance",
@@ -28,6 +37,10 @@ export default function RootLayout({
       className={`${publicSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <link rel="preconnect" href="https://apis.google.com" />
+        {firebaseAuthDomain ? (
+          <link rel="preconnect" href={`https://${firebaseAuthDomain}`} />
+        ) : null}
         {/* Keep app state available across all routes. */}
         <StoreProvider>
           {children}
